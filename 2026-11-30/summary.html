@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day60 学習記録</title>
+<style>
+:root{
+  --ink:#1a1a1a;
+  --ink-2:#555555;
+  --ink-3:#8e8e8e;
+  --accent:#173f66;
+  --accent-tint:#eef3f8;
+  --hairline:#d9d9d9;
+  --fill-gray:#e7e9ec;
+  --paper:#ffffff;
+}
+html{color-scheme:light}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic",Meiryo,sans-serif;
+  font-size:15px;line-height:1.9;
+  border-top:6px solid var(--accent);
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:760px;margin:0 auto;padding:56px clamp(24px,6vw,48px) 96px}
+
+.doc-header{padding-bottom:28px;border-bottom:1px solid var(--ink)}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin:0 0 20px}
+h1{font-size:27px;line-height:1.5;letter-spacing:.02em;margin:0 0 12px;font-feature-settings:"palt" 1}
+.lead{font-size:14px;color:var(--ink-2);margin:0 0 24px;max-width:38em}
+.doc-meta{font-size:12px;color:var(--ink-3);display:flex;gap:24px;flex-wrap:wrap}
+
+.page>section{border-top:1px solid var(--hairline);padding-top:44px;margin-top:64px}
+.page>section:first-of-type{border-top:0;padding-top:0;margin-top:56px}
+h2{font-size:19px;letter-spacing:.03em;margin:0;font-feature-settings:"palt" 1}
+h2 .no{color:var(--accent);margin-right:14px;font-variant-numeric:tabular-nums}
+.msg{font-size:16px;font-weight:600;line-height:1.8;margin:18px 0 24px;max-width:36em}
+h3{font-size:15px;margin:36px 0 8px}
+p{margin:0 0 16px;max-width:42em}
+
+ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:41em}
+li{margin-bottom:6px}
+ul{list-style:none;padding-left:1.2em}
+ul li::before{content:"–";float:left;margin-left:-1.2em;color:var(--ink-3)}
+
+.summary{list-style:none;margin:24px 0 0;padding:0;counter-reset:s;max-width:44em}
+.summary li{counter-increment:s;position:relative;padding-left:2.4em;margin-bottom:14px}
+.summary li::before{
+  content:counter(s,decimal-leading-zero);position:absolute;left:0;top:.4em;
+  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+}
+
+.kpis{display:flex;flex-wrap:wrap;row-gap:24px;margin:32px 0 8px}
+.kpi{padding:2px 32px}
+.kpi:first-child{padding-left:0}
+.kpi+.kpi{border-left:1px solid var(--hairline)}
+.kpi .v{font-size:30px;font-weight:700;color:var(--accent);line-height:1.3;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi .v small{font-size:14px;font-weight:600;margin-left:2px}
+.kpi .l{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:6px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:28px 0 8px;font-size:13px;line-height:1.6}
+caption{text-align:left;font-size:12.5px;font-weight:600;margin-bottom:10px}
+th{font-size:12px;font-weight:600;text-align:left;padding:10px 12px;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:10px 12px;border-bottom:1px solid var(--hairline);vertical-align:top}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.c,td.c{text-align:center}
+td.hit{color:var(--accent);font-weight:700}
+td.miss{color:var(--ink-3)}
+tr.total td{border-top:1px solid var(--ink);border-bottom:2px solid var(--ink);
+  font-weight:600;background:var(--accent-tint)}
+
+.src{font-size:11.5px;color:var(--ink-3);margin:6px 0 0}
+.note{font-size:12.5px;color:var(--ink-2);border-left:2px solid var(--hairline);
+  padding:2px 0 2px 14px;margin:24px 0 16px;max-width:40em}
+.fig-scroll{overflow-x:auto}
+
+.chevrons{display:flex;margin:28px 0 8px;min-width:560px}
+.chev{flex:1;padding:9px 10px 9px 22px;font-size:12px;font-weight:600;line-height:1.5;
+  text-align:center;background:var(--fill-gray);margin-left:4px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.chev:first-child{margin-left:0;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.chev.on{background:var(--accent);color:#fff}
+.chev small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+
+figure{margin:32px 0 8px}
+figcaption{font-size:12.5px;font-weight:600;margin-bottom:14px}
+b,strong{font-weight:700}
+code{font-family:"Consolas","Courier New",monospace;font-size:.92em}
+pre{font-family:"Consolas","Courier New",monospace;font-size:11.5px;line-height:1.6;margin:16px 0;
+  padding:4px 0 4px 14px;border-left:2px solid var(--hairline);overflow-x:auto;white-space:pre}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--hairline);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--accent)}
+
+.doc-footer{margin-top:88px;padding-top:20px;border-top:1px solid var(--hairline);
+  font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  @page{size:A4;margin:16mm}
+  body{border-top-width:4px}
+  .page{max-width:none;padding:0}
+  .page>section{margin-top:48px;padding-top:32px}
+  table,.kpis,.chevrons{break-inside:avoid}
+  a{text-decoration:none}
+}
+.roadmap{min-width:560px;margin:28px 0 8px}
+.rm-row{display:grid;grid-template-columns:120px repeat(6,1fr);align-items:center}
+.rm-row.rm-head{border-bottom:1px solid var(--ink)}
+.rm-h{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:0 0 8px;letter-spacing:.04em}
+.rm-row:not(.rm-head){border-bottom:1px solid var(--hairline);padding:12px 0}
+.rm-lane{font-size:12px;font-weight:600;padding-right:12px;line-height:1.5}
+.rm-bar{font-size:11px;font-weight:600;line-height:1.4;padding:4px 10px;background:var(--fill-gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-bar.on{background:var(--accent);color:#fff}
+.rm-ms{font-size:11.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.matrix{display:grid;grid-template-columns:var(--mx-label,140px) repeat(var(--mx-cols,2),1fr);gap:18px 20px;margin:28px 0 8px;min-width:560px}
+.mx-h{font-size:11.5px;font-weight:600;color:var(--ink-2);text-align:center;align-self:end;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.mx-label{background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;font-size:12px;font-weight:700;line-height:1.5;padding:12px 10px}
+.mx-label small{font-size:10px;font-weight:600;opacity:.7;letter-spacing:.08em}
+.mx-label.alt{background:var(--fill-gray);color:var(--ink)}
+.mx-cell{font-size:12px;line-height:1.75}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-header">
+    <p class="eyebrow">学習記録 ／ Day60 ／ 基幹システム開発 段階3の11日目</p>
+    <h1>見積から月次締めまでを本物のブラウザで1本通す</h1>
+    <p class="lead">営業の見積から経理の月次締めまで、4か月分の操作を本物のブラウザで1本通した。画面のプロセスの時計はテストの側で動かし、テスト用の DB は実行の始めに毎回作り直す。金額は結合テストと同じ値になった。</p>
+    <div class="doc-meta"><span>2026-11-30</span><span>対象: sales-core（端から端までのテスト・画面）、Study（dev-guard 1.4.1）</span><span>段階3 / Day60</span></div>
+  </header>
+
+  <section>
+    <h2>サマリー</h2>
+    <ol class="summary">
+      <li><b>完了条件を達成した。</b>段階3の端から端までのテストが CI で通る。請求額 1,155・886・▲1,098、残高 1,155・786・▲1,098 は結合テストと同じ。</li>
+      <li><b>製品に、時計を動かす入口を作らなかった。</b>製品の変更は時計の登録の1行。時計はテストが起動した時だけ差し替わる。</li>
+      <li><b>対照実験で通った3通りを、1つずつ名指しした。</b>本当の穴は1つで、見る値を2つ足して検出した。残る2つは別の層のテストが落とす。</li>
+    </ol>
+    <div class="kpis">
+      <div class="kpi"><div class="v">4<small>件</small></div><div class="l">本人の決定（すべて推奨の案）</div></div>
+      <div class="kpi"><div class="v">25<small>通り</small></div><div class="l">対照実験（最初に検出 22）</div></div>
+      <div class="kpi"><div class="v">776<small>件</small></div><div class="l">テスト（前日から +15）</div></div>
+      <div class="kpi"><div class="v">$1.21</div><div class="l">AI レビュー 2回の計（2回ともマージ可）</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">01</span>本人の決定</h2>
+    <p class="msg">DB に残る操作（月次締め）と時計の扱いを、作り始める前に決めた。</p>
+    <div class="tbl">
+    <table>
+      <caption>表1　今日の決定</caption>
+      <thead><tr><th>問い</th><th>決定</th></tr></thead>
+      <tbody>
+        <tr class="total"><td>E2E の DB が実行をまたいで残る</td><td><b>毎回作り直す。</b>DB 名が <code>salescore_e2e_test</code> でなければ止める</td></tr>
+        <tr><td>時計が1つでは通せない</td><td><b>テストの側で差し替える。</b>製品は、時計の登録を「既にあれば足さない」に変えるだけ</td></tr>
+        <tr><td>今日の範囲</td><td><b>計画 ＋ PR #32 の Minor 1・2</b></td></tr>
+        <tr><td>フックの配布</td><td><b>今日配る。</b>dev-guard 1.4.1。プラグインの入れ直しは本人</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="src">sales-core の docs/decisions/2026-11-30.md に記録。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>1本の流れ</h2>
+    <p class="msg">月末の前後に時計を置き、押せる・押せないの境目まで本物のブラウザで確かめた。</p>
+    <div class="fig-scroll"><div class="chevrons">
+      <div class="chev">見積・受注<small>営業</small></div>
+      <div class="chev">出荷<small>営業</small></div>
+      <div class="chev">請求の締め<small>経理・繰越</small></div>
+      <div class="chev">入金<small>一部・過入金</small></div>
+      <div class="chev on">月次締め<small>3か月分</small></div>
+    </div></div>
+    <div class="tbl">
+    <table>
+      <caption>表2　画面の時計と操作（日本時間）</caption>
+      <thead><tr><th>時計</th><th>操作と確かめたこと</th></tr></thead>
+      <tbody>
+        <tr><td>2025-10-01 09:00</td><td>営業: 見積 12箱 → 提出 → 受注 → 承認 → 10箱を出荷</td></tr>
+        <tr><td>10-31 23:59</td><td>経理: 10月末で締める。<b>月次締めのボタンは押せない</b></td></tr>
+        <tr class="total"><td>11-01 00:30</td><td>経理: 10月を月次締め（UTC ではまだ 10/31）</td></tr>
+        <tr><td>11-30 10:00</td><td>一部の入金 500円、残りの2箱を出荷、11月末で締める</td></tr>
+        <tr><td>12-01 00:30</td><td>11/28 付けの100円、11月を月次締め。<b>締めた月の末日の入金は理由を出して止まる</b></td></tr>
+        <tr><td>12-31 10:00</td><td>過入金 2,000円、1箱を受注・出荷、12月末で締める（支払い不要）</td></tr>
+        <tr><td>2026-01-01 00:30</td><td>12月を月次締め。一覧と請求先の推移</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="src">SalesToClosingE2ETests。ほかのテストの取引は 2026年10月以後なので、この月次締めに混ざらない。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>手で計算した値と比べる</h2>
+    <p class="msg">11月だけ、請求額と残高が100円ずれる。11/28 付けの100円を、請求書は12月に、月次締めは11月に数えるため。</p>
+    <div class="tbl">
+    <table>
+      <caption>表3　請求書と月次締めの残高（円）</caption>
+      <thead><tr><th>月</th><th class="num">前回</th><th class="num">入金</th><th class="num">繰越</th><th class="num">売上</th><th class="num">税</th><th class="num">請求額</th><th class="num">残高</th></tr></thead>
+      <tbody>
+        <tr><td>10月</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">1,050</td><td class="num">105</td><td class="num">1,155</td><td class="num">1,155</td></tr>
+        <tr class="total"><td>11月</td><td class="num">1,155</td><td class="num">500</td><td class="num">655</td><td class="num">210</td><td class="num">21</td><td class="num">886</td><td class="num">786</td></tr>
+        <tr><td>12月</td><td class="num">886</td><td class="num">2,100</td><td class="num">▲1,214</td><td class="num">105</td><td class="num">11</td><td class="num">▲1,098</td><td class="num">▲1,098</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="src">結合テスト（CarryOverApiTests・MonthlyClosingTests）の10〜12月と同じ。画面では負の額を −1,098 と出す。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>時計と DB の仕組み</h2>
+    <p class="msg">時計も DB も、テストの時だけ、決めた相手にだけ働くようにした。</p>
+    <div class="fig-scroll"><div class="matrix" style="--mx-label:130px;--mx-cols:2">
+      <div class="mx-h"></div><div class="mx-h">どう動くか</div><div class="mx-h">製品・ほかの DB を守る柵</div>
+      <div class="mx-label"><small>ClockStartup</small>時計</div>
+      <div class="mx-cell">環境変数でテストの dll を画面のプロセスに読み込ませ、動く時計を先に登録する。時計を動かす入口も dll の側に置く</div>
+      <div class="mx-cell">製品は <code>TryAddSingleton</code> の1行だけ。発行物に時刻を動かす口は無い</div>
+      <div class="mx-label"><small>WebAppFixture</small>DB</div>
+      <div class="mx-cell">前の画面を止めてから、スキーマ public を作り直し、マイグレーションを当てる</div>
+      <div class="mx-cell">実際につながった DB の名前（<code>current_database()</code>）が完全に一致する時だけ SQL を返す。拒む名前6通りのテストがある</div>
+    </div></div>
+    <p>ログインの期限も同じ時計で切れるので、時計を動かすたびに新しいブラウザの文脈でログインし直す。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>対照実験</h2>
+    <p class="msg">25通りのうち3通りは最初に通った。穴・別の柵・同じ結果の3つに分けて、どの層が落とすかを実測した。</p>
+    <figure>
+      <figcaption>図1　対照実験の検出（通り）</figcaption>
+      <svg viewBox="0 0 700 150" role="img" aria-label="仕組み6通り中6、業務12通り中9、Minor 7通り中7を最初に検出">
+        <text x="0" y="31" font-size="12" fill="#555">仕組み K1〜K6</text>
+        <rect x="130" y="16" width="210" height="22" fill="#c9ccd1"/>
+        <text x="348" y="32" font-size="12" font-weight="700" fill="#1a1a1a">6/6</text>
+        <text x="0" y="81" font-size="12" fill="#555">業務 B1〜B12</text>
+        <rect x="130" y="66" width="420" height="22" fill="#e7e9ec"/>
+        <rect x="130" y="66" width="315" height="22" fill="#173f66"/>
+        <text x="558" y="82" font-size="12" font-weight="700" fill="#173f66">9/12</text>
+        <text x="0" y="131" font-size="12" fill="#555">Minor M1〜M7</text>
+        <rect x="130" y="116" width="245" height="22" fill="#c9ccd1"/>
+        <text x="383" y="132" font-size="12" font-weight="700" fill="#1a1a1a">7/7</text>
+      </svg>
+    </figure>
+    <div class="tbl">
+    <table>
+      <caption>表4　最初に通った3通り</caption>
+      <thead><tr><th>入れた誤り</th><th>通った理由</th><th>どう確かめたか</th></tr></thead>
+      <tbody>
+        <tr class="total"><td>B9 締めた時に前受を充てない</td><td>テストの穴</td><td>12月の請求書の消込 116 と未回収 0 を見る行を足して検出</td></tr>
+        <tr><td>B5 残高に前の月の入金も入れる</td><td>ユースケースがその月だけ読む（別の柵）</td><td>Domain 3件が落ちる。両方を外すと1本の流れも落ちる</td></tr>
+        <tr><td>B11 月次締めの今日を本当の今日に</td><td>過去の日付では同じ結果</td><td>結合10件が落ちる</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="tbl">
+    <table>
+      <caption>表5　最初に落ちた22通り</caption>
+      <thead><tr><th>入れた誤り</th><th>落ちたテスト</th></tr></thead>
+      <tbody>
+        <tr><td>K1・K3 製品の時計を優先・DB を作り直さない</td><td>1本の流れ</td></tr>
+        <tr><td>K2 時計を本当の時刻に戻さない</td><td>後に動く UserRevocationE2ETests</td></tr>
+        <tr><td>K4〜K6 DB 名の検査を緩める（全部・始まり・大文字小文字）</td><td>ResetDatabaseTests 6件・1件・1件</td></tr>
+        <tr><td>B1〜B4 受注日・繰越・残高の消費税・期首</td><td>1本の流れ</td></tr>
+        <tr><td>B6〜B8 UTC で決める・末日の当日・締めた月の入金を止めない</td><td>1本の流れ</td></tr>
+        <tr><td>B10・B12 前回と繰越の取り違え・支払い不要の文言</td><td>1本の流れ</td></tr>
+        <tr><td>M1〜M4 年月の範囲を見ない・月13・年0・年の上限なし</td><td>結合 5件・1件・1件・1件</td></tr>
+        <tr><td>M5〜M7 読み込みの順・締めの欄・営業の問い合わせ</td><td>結合 1件ずつ</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">RED: 1本の流れは時計の入口が無い状態で落ち、DB を作り直さない状態では2回目の実行が落ちた。年月にならない数と、一覧を読めない時のテストは最初から通ったので、M1〜M5 で落ちることを確かめた。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">06</span>CI と AI レビュー（PR #33）</h2>
+    <p class="msg">2回ともマージ可。1回目の Minor は3件を直し、2回目の Minor は Day61 以降に回した。</p>
+    <div class="tbl">
+    <table>
+      <caption>表6　AI レビュー</caption>
+      <thead><tr><th>回</th><th>判定</th><th class="num">費用</th><th>主な指摘と対応</th></tr></thead>
+      <tbody>
+        <tr><td>1回目</td><td>マージ可</td><td class="num">$0.6242</td><td>Minor 4件。変数名・日時の読み取り・片付けの順を直した。失敗させる問い合わせの選び方（<code>FailQuery("LIMIT")</code>）は直さない</td></tr>
+        <tr class="total"><td>2回目</td><td>マージ可</td><td class="num">$0.5838</td><td>Minor 3件。時計より先の日付の出荷・FailQuery（任意）・時計の戻し忘れの検出（任意）</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="src">CI は2回とも成功。テスト 776件（Domain 337・Web 47・アーキテクチャ 20・結合 352・端から端まで 20）。端から端までは続けて2回流して2回とも成功。Release ビルドの警告0。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">07</span>今日学んだこと</h2>
+    <p class="msg">端から端までのテストは、全部の誤りを落とす場所ではない。通った時に、どの層が落とすかを名指しする。</p>
+    <ul>
+      <li><b>時計は、製品に入口を作らずに外から差し替えられる。</b>hosting startup なら、環境変数で読み込ませた時だけ働く。</li>
+      <li><b>消す処理の柵は、設定ではなく実際のつながり先を見る。</b>接続文字列を替え忘れても、開発用の DB は消えない。</li>
+      <li><b>通った対照実験を一括りにしない。</b>穴（B9）・別の柵（B5）・同じ結果（B11）で、打つ手が違う。</li>
+      <li><b>最初から通るテストは、誤りを入れて落とすまで何も確かめていない。</b></li>
+      <li><b>3週目に試すこと3つのうち、2つを使った。</b>DB に残る操作の扱いを先に決めた。操作の後は結果を待ってから次へ進めた。</li>
+    </ul>
+    <h3>つまずき</h3>
+    <ul>
+      <li>請求書の金額を「含む」で比べていて弱かった → 先頭の6行を、上から順に完全一致で比べた。</li>
+      <li>12月の請求書で前受を充てたかを見ていなかった → 消込と未回収の2行を足した（B9）。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">08</span>成果物</h2>
+    <p class="msg">リンクはタグ day60 で固定した。</p>
+    <h3>sales-core</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day60/tests/SalesCore.E2E.Tests/SalesToClosingE2ETests.cs">tests/E2E/SalesToClosingE2ETests.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day60/tests/SalesCore.E2E.Tests/ClockStartup.cs">tests/E2E/ClockStartup.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day60/tests/SalesCore.E2E.Tests/ResetDatabaseTests.cs">tests/E2E/ResetDatabaseTests.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day60/tests/SalesCore.E2E.Tests/WebAppFixture.cs">tests/E2E/WebAppFixture.cs</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day60/src/SalesCore.Application/SalesCoreServices.cs">Application/SalesCoreServices.cs</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day60/src/SalesCore.Web/Components/Pages/MonthlyClosings/MonthlyClosingList.razor">Pages/MonthlyClosings/MonthlyClosingList.razor</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day60/tests/SalesCore.Integration.Tests/MonthlyClosingPageTests.cs">tests/Integration/MonthlyClosingPageTests.cs</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day60/docs/specs/2026-11-13-stage3-sales-completion-design.md">docs/specs/2026-11-13-stage3-sales-completion-design.md</a>（完了の表）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day60/docs/decisions/2026-11-30.md">docs/decisions/2026-11-30.md</a>（新規。本人の決定4件）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/pull/33">kiyo015/sales-core#33</a>（ほかの変更ファイルは summary.md に列挙）</li>
+    </ul>
+    <h3>Study</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day60/2026-11-30/summary.md">2026-11-30/summary.md</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day60/plugins/dev-guard/.claude-plugin/plugin.json">plugins/dev-guard/.claude-plugin/plugin.json</a>（1.4.1）</li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day60/study_plan_next_month.md">study_plan_next_month.md</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">09</span>次のアクション</h2>
+    <p class="msg">Day61 は画面での権限の実効性テスト。作業の前に、先の日付の出荷を許すかを本人に聞く。</p>
+    <div class="tbl">
+    <table>
+      <caption>表7　次にすることと持ち越し</caption>
+      <thead><tr><th>項目</th><th>誰が・出どころ</th><th>いつ</th></tr></thead>
+      <tbody>
+        <tr><td>sales-core のフックを 1.4.1 に入れ直す（手順は summary.md）</td><td>本人</td><td>PR #33 のマージ後</td></tr>
+        <tr class="total"><td>今日より先の日付の出荷を許すか。止めるなら1本の流れの時計も進める</td><td>本人に聞く（AI レビュー2回目）</td><td>Day61 の前</td></tr>
+        <tr><td>段階3の操作を、3つの役割それぞれで Playwright で確かめる</td><td>計画</td><td>Day61</td></tr>
+        <tr><td>CreateUserAsync・EnsureUserAsync を internal に</td><td>Day61 の持ち越し</td><td>Day61</td></tr>
+        <tr><td>時計の戻し忘れをテストの順に頼らず見つける（任意）</td><td>PR #33 の Minor</td><td>Day61 以降</td></tr>
+        <tr><td>デッドロックを実際に起こすテスト、締めと入金の同時操作の 409、ApiAuthenticationTests の見張り</td><td>PR #31・#30</td><td>Day61 以降</td></tr>
+        <tr><td>PR #27・#16・#19 の Minor、一覧のページ分け、Swagger の Bearer、Routes.razor のテストほか</td><td>これまでの持ち越し</td><td>Day61 以降</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>Day60 学習記録（2026-11-30）</span><span>記録の正本は summary.md</span>
+  </footer>
+
+</div>
+</body>
+</html>
