@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day63 学習記録</title>
+<style>
+:root{
+  --ink:#1a1a1a;
+  --ink-2:#555555;
+  --ink-3:#8e8e8e;
+  --accent:#173f66;
+  --accent-tint:#eef3f8;
+  --hairline:#d9d9d9;
+  --fill-gray:#e7e9ec;
+  --paper:#ffffff;
+}
+html{color-scheme:light}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic",Meiryo,sans-serif;
+  font-size:15px;line-height:1.9;
+  border-top:6px solid var(--accent);
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:760px;margin:0 auto;padding:56px clamp(24px,6vw,48px) 96px}
+
+.doc-header{padding-bottom:28px;border-bottom:1px solid var(--ink)}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin:0 0 20px}
+h1{font-size:27px;line-height:1.5;letter-spacing:.02em;margin:0 0 12px;font-feature-settings:"palt" 1}
+.lead{font-size:14px;color:var(--ink-2);margin:0 0 24px;max-width:38em}
+.doc-meta{font-size:12px;color:var(--ink-3);display:flex;gap:24px;flex-wrap:wrap}
+
+.page>section{border-top:1px solid var(--hairline);padding-top:44px;margin-top:64px}
+.page>section:first-of-type{border-top:0;padding-top:0;margin-top:56px}
+h2{font-size:19px;letter-spacing:.03em;margin:0;font-feature-settings:"palt" 1}
+h2 .no{color:var(--accent);margin-right:14px;font-variant-numeric:tabular-nums}
+.msg{font-size:16px;font-weight:600;line-height:1.8;margin:18px 0 24px;max-width:36em}
+h3{font-size:15px;margin:36px 0 8px}
+p{margin:0 0 16px;max-width:42em}
+
+ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:41em}
+li{margin-bottom:6px}
+ul{list-style:none;padding-left:1.2em}
+ul li::before{content:"–";float:left;margin-left:-1.2em;color:var(--ink-3)}
+
+.summary{list-style:none;margin:24px 0 0;padding:0;counter-reset:s;max-width:44em}
+.summary li{counter-increment:s;position:relative;padding-left:2.4em;margin-bottom:14px}
+.summary li::before{
+  content:counter(s,decimal-leading-zero);position:absolute;left:0;top:.4em;
+  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+}
+
+.kpis{display:flex;flex-wrap:wrap;row-gap:24px;margin:32px 0 8px}
+.kpi{padding:2px 32px}
+.kpi:first-child{padding-left:0}
+.kpi+.kpi{border-left:1px solid var(--hairline)}
+.kpi .v{font-size:30px;font-weight:700;color:var(--accent);line-height:1.3;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi .v small{font-size:14px;font-weight:600;margin-left:2px}
+.kpi .l{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:6px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:28px 0 8px;font-size:13px;line-height:1.6}
+caption{text-align:left;font-size:12.5px;font-weight:600;margin-bottom:10px}
+th{font-size:12px;font-weight:600;text-align:left;padding:10px 12px;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:10px 12px;border-bottom:1px solid var(--hairline);vertical-align:top}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.c,td.c{text-align:center}
+td.hit{color:var(--accent);font-weight:700}
+td.miss{color:var(--ink-3)}
+tr.total td{border-top:1px solid var(--ink);border-bottom:2px solid var(--ink);
+  font-weight:600;background:var(--accent-tint)}
+
+.src{font-size:11.5px;color:var(--ink-3);margin:6px 0 0}
+.note{font-size:12.5px;color:var(--ink-2);border-left:2px solid var(--hairline);
+  padding:2px 0 2px 14px;margin:24px 0 16px;max-width:40em}
+.fig-scroll{overflow-x:auto}
+
+.chevrons{display:flex;margin:28px 0 8px;min-width:560px}
+.chev{flex:1;padding:9px 10px 9px 22px;font-size:12px;font-weight:600;line-height:1.5;
+  text-align:center;background:var(--fill-gray);margin-left:4px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.chev:first-child{margin-left:0;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.chev.on{background:var(--accent);color:#fff}
+.chev small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+
+figure{margin:32px 0 8px}
+figcaption{font-size:12.5px;font-weight:600;margin-bottom:14px}
+b,strong{font-weight:700}
+code{font-family:"Consolas","Courier New",monospace;font-size:.92em}
+pre{font-family:"Consolas","Courier New",monospace;font-size:11.5px;line-height:1.6;margin:16px 0;
+  padding:4px 0 4px 14px;border-left:2px solid var(--hairline);overflow-x:auto;white-space:pre}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--hairline);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--accent)}
+
+.doc-footer{margin-top:88px;padding-top:20px;border-top:1px solid var(--hairline);
+  font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  @page{size:A4;margin:16mm}
+  body{border-top-width:4px}
+  .page{max-width:none;padding:0}
+  .page>section{margin-top:48px;padding-top:32px}
+  table,.kpis,.chevrons{break-inside:avoid}
+  a{text-decoration:none}
+}
+.roadmap{min-width:560px;margin:28px 0 8px}
+.rm-row{display:grid;grid-template-columns:120px repeat(6,1fr);align-items:center}
+.rm-row.rm-head{border-bottom:1px solid var(--ink)}
+.rm-h{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:0 0 8px;letter-spacing:.04em}
+.rm-row:not(.rm-head){border-bottom:1px solid var(--hairline);padding:12px 0}
+.rm-lane{font-size:12px;font-weight:600;padding-right:12px;line-height:1.5}
+.rm-bar{font-size:11px;font-weight:600;line-height:1.4;padding:4px 10px;background:var(--fill-gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-bar.on{background:var(--accent);color:#fff}
+.rm-ms{font-size:11.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.matrix{display:grid;grid-template-columns:var(--mx-label,140px) repeat(var(--mx-cols,2),1fr);gap:18px 20px;margin:28px 0 8px;min-width:560px}
+.mx-h{font-size:11.5px;font-weight:600;color:var(--ink-2);text-align:center;align-self:end;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.mx-label{background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;font-size:12px;font-weight:700;line-height:1.5;padding:12px 10px}
+.mx-label small{font-size:10px;font-weight:600;opacity:.7;letter-spacing:.08em}
+.mx-label.alt{background:var(--fill-gray);color:var(--ink)}
+.mx-cell{font-size:12px;line-height:1.75}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-header">
+    <p class="eyebrow">学習記録 ／ Day63 ／ 基幹システム開発 段階3の14日目（最終日）</p>
+    <h1>段階3の振り返りと、段階4（購買と在庫）の16日の計画</h1>
+    <p class="lead">段階3（Day50〜62）を数字で振り返り、前回決めた3つの試みがどれも効いたことを確かめた。段階4の前提を本人に4件聞き、Day64〜79 を完了条件つきの日単位に展開した。</p>
+    <div class="doc-meta"><span>2026-12-03</span><span>対象: Study（計画シート・team-CLAUDE.md）、sales-core（決定の記録・Minor 2件）</span><span>段階3 / Day63</span></div>
+  </header>
+
+  <section>
+    <h2>サマリー</h2>
+    <ol class="summary">
+      <li><b>段階4の前提を4件決めた。</b>引当は出荷指示の時、役割「購買」を足して4つ、在庫は数量だけ、棚卸だけ作る。どれも推奨の案。</li>
+      <li><b>段階3の試みは3つとも効いた。</b>新しいセッションが1回目で「満たす」になった。一方で AI レビューは1本あたり 2.2回から 3.3回に増えた。</li>
+      <li><b>段階4を16日に展開した。</b>全日に完了条件を付け、作る日の前に聞くことを8日分に割り振った。Day64 は設計と4つの役割の表から。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="no">01</span>本人の決定4件</h2>
+    <p class="msg">段階4の前提は、どれも「作るものを減らし、販売の形を写す」方向に決まった。</p>
+    <div class="fig-scroll"><div class="matrix" style="--mx-label:130px;--mx-cols:2">
+      <div class="mx-h"></div><div class="mx-h">決定</div><div class="mx-h">中身</div>
+      <div class="mx-label"><small>01</small>在庫の引当</div>
+      <div class="mx-cell"><b>出荷指示の時</b></div>
+      <div class="mx-cell">指示した数を引当とする。足りなければ指示できない。受注は在庫に関係なく受ける。入荷した時の自動の引当は作らない</div>
+      <div class="mx-label"><small>02</small>購買の役割</div>
+      <div class="mx-cell"><b>役割「購買」を足す</b></div>
+      <div class="mx-cell">発注・入荷・検収は購買、照合・支払は経理、仕入先と仕入単価は管理者。発注する人と支払う人を分ける</div>
+      <div class="mx-label"><small>03</small>在庫の金額</div>
+      <div class="mx-cell"><b>数量だけ</b></div>
+      <div class="mx-cell">買掛金は仕入の金額で持つ。粗利・在庫の金額（原価）は出さない</div>
+      <div class="mx-label"><small>04</small>棚卸と移動</div>
+      <div class="mx-cell"><b>棚卸だけ作る</b></div>
+      <div class="mx-cell">数えた数と帳簿の差を調整の入出庫にする。最初の在庫も棚卸で入れる。倉庫間の移動は作らない</div>
+    </div></div>
+    <p class="src">出所: sales-core <code>docs/decisions/2026-12-03.md</code>（作業の前に手で記録）</p>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>段階3の振り返り</h2>
+    <p class="msg">テストは 787件、本人の決定は57件に増えた。完了の確かめは1回で済んだが、AI レビューの回数は増えた。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">787<small>件</small></div><div class="l">テスト（段階2の終わり 476）</div></div>
+      <div class="kpi"><div class="v">57<small>件</small></div><div class="l">本人の決定（段階2は16）</div></div>
+      <div class="kpi"><div class="v">349<small>通り</small></div><div class="l">対照実験</div></div>
+      <div class="kpi"><div class="v">1<small>回</small></div><div class="l">新しいセッションで「満たす」</div></div>
+    </div>
+    <figure>
+      <figcaption>図1　段階2と段階3の比較（段階2=グレー、段階3=濃紺）</figcaption>
+      <svg viewBox="0 0 680 250" role="img" aria-label="テスト476から787、決定16から57、レビュー1本あたり2.2から3.3">
+        <text x="0" y="22" font-size="13" font-weight="700">テスト</text>
+        <rect x="170" y="8" width="254" height="18" fill="#c9ccd1"/><text x="432" y="22" font-size="12">476件</text>
+        <rect x="170" y="30" width="420" height="18" fill="#173f66"/><text x="598" y="44" font-size="12" font-weight="700" fill="#173f66">787件</text>
+        <text x="0" y="102" font-size="13" font-weight="700">本人の決定</text>
+        <rect x="170" y="88" width="118" height="18" fill="#c9ccd1"/><text x="296" y="102" font-size="12">16件</text>
+        <rect x="170" y="110" width="420" height="18" fill="#173f66"/><text x="598" y="124" font-size="12" font-weight="700" fill="#173f66">57件</text>
+        <text x="0" y="182" font-size="13" font-weight="700">レビュー（1本あたり）</text>
+        <rect x="170" y="168" width="280" height="18" fill="#c9ccd1"/><text x="458" y="182" font-size="12">2.2回</text>
+        <rect x="170" y="190" width="420" height="18" fill="#a33c2e"/><text x="598" y="204" font-size="12" font-weight="700" fill="#a33c2e">3.3回</text>
+        <text x="170" y="240" font-size="11" fill="#8e8e8e">レビューは増えるほど悪いので、段階3の棒をレンガ色にした</text>
+      </svg>
+      <p class="src">出所: 計画シート Day49・Day62 の実測値。PR 13本（#23〜#35）・43回・$27.05</p>
+    </figure>
+    <div class="tbl">
+    <table>
+      <caption>表1　「段階3で試すこと」（Day49 に決めた3つ）の結果</caption>
+      <thead><tr><th>試み</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>日付の境目を「通らない経路」の必須の行にする</td><td><b>効いた。</b>行を書くだけでは足りず、2つの日付をずらし、時計を日本時間 0:00〜9:00 にするところまで要った</td></tr>
+        <tr><td>完了条件 → テスト → 対照実験の対応表を最初に作る</td><td><b>効いた。</b>新しいセッションが1回目で「満たす」（段階2は2回）</td></tr>
+        <tr><td>件数と回数はテストの出力から写す</td><td><b>守れた</b></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="tbl">
+    <table>
+      <caption>表2　繰り返した失敗と、段階4で試すこと</caption>
+      <thead><tr><th>繰り返した失敗</th><th>段階4で試すこと</th></tr></thead>
+      <tbody>
+        <tr><td>画面のテストが CI でだけ落ちた（4回）。待ち方と描き直しの競合</td><td>新しい画面のテストは <code>PageInput</code>・<code>WaitForPageAsync</code> だけで書く。残り約70か所は Day77</td></tr>
+        <tr><td>値型の項目を省くと、黙って既定値になった</td><td>在庫の数は、手で計算した表と、履歴から計算し直した値の両方と比べる。同時の指示は <code>GatedSessions</code></td></tr>
+        <tr><td>「マージ可」の後に任意の Minor を直し、レビューが回った</td><td>「マージ可」の後の任意の Minor は翌日に回す。1本あたり3回以内</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>段階4（購買と在庫）の16日</h2>
+    <p class="msg">1週目に在庫の土台、2週目に発注から支払、3週目に端から端までと仕上げを置いた。</p>
+    <div class="fig-scroll"><div class="chevrons">
+      <div class="chev on">1週目<small>Day64〜68 設計・仕入先・在庫と出荷</small></div>
+      <div class="chev">2週目<small>Day69〜74 発注〜支払・買掛金</small></div>
+      <div class="chev">3週目<small>Day75〜79 E2E・権限・仕上げ</small></div>
+    </div></div>
+    <div class="tbl">
+    <table>
+      <caption>表3　日ごとの中身と完了条件（抜粋）</caption>
+      <thead><tr><th>日</th><th>中身</th><th>完了条件</th></tr></thead>
+      <tbody>
+        <tr><td>Day64</td><td>設計と役割の表</td><td>役割の表に購買の列があり、権限のテストが4つの役割で通る</td></tr>
+        <tr><td>Day65</td><td>仕入先と仕入単価</td><td>管理者だけが登録でき、ほかは口が出ず API は 403</td></tr>
+        <tr><td>Day66</td><td>在庫の履歴と棚卸</td><td>在庫の表が履歴からの再計算と一致。負の実在庫が止まる</td></tr>
+        <tr><td>Day67</td><td>出荷と在庫の連動</td><td>足りない受注は指示できず、同時の指示でも超えない</td></tr>
+        <tr><td>Day68</td><td>在庫と棚卸の画面、1週目の振り返り</td><td>画面で棚卸をして在庫の一覧に出る</td></tr>
+        <tr><td>Day69〜71</td><td>発注、入荷・検収と仕入、購買の画面</td><td>分割入荷と検収で、仕入の額と在庫の数が手の計算と一致</td></tr>
+        <tr><td>Day72〜74</td><td>照合、支払、買掛金の残高</td><td>買掛金の残高が履歴からの再計算と一致</td></tr>
+        <tr><td>Day75〜77</td><td>E2E、権限、<code>Click()</code>・<code>Submit()</code> 約70か所</td><td>端から端までを3回続けて流し3回とも成功</td></tr>
+        <tr><td>Day78〜79</td><td>仕上げ、振り返りと段階5の展開</td><td>段階5の計画が日単位・完了条件つきで書けている</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">段階の完了条件: 発注から支払までが通り、在庫が足りない受注は出荷できない。在庫数が入出庫の履歴から再計算できる。<br>作らないもの: 倉庫間の移動、在庫の金額（原価・粗利）、入荷した時の自動の引当。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>チームの決まりと Minor 2件</h2>
+    <p class="msg">段階3で学んだ決まりを、チーム向けの CLAUDE.md の型に移した。</p>
+    <ul>
+      <li><b>team-CLAUDE.md:</b> 入金・消込・月次締めの表6行（消込の上限と同時性、赤黒、締めた月の3層、残高の再計算、値型の既定値は 400、UTC の今日）、本物のブラウザのテストの書き方4つ、開発の進め方2項目。</li>
+      <li><b>PR #35 の Minor 2件（PR #36）:</b> 待たずに数える確かめは管理者の行も一緒に流した時だけ効く、とテストにコメント。onboarding の手順3の締め日を「今日以前で最も近い締め日」に。コメントと文書だけなので、テストと対照実験は足していない。</li>
+      <li><b>CI と AI レビュー:</b> CI 1回成功、AI レビュー1回でマージ可（$0.29）。Minor 1件（業務ルール集への反映待ち）は、試み3に従い Day64 へ回した。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>学んだことと、つまずき</h2>
+    <p class="msg">段階4の設計の多くは、段階3の形を写せば決まる。違いは、相手が作る請求書と在庫という数の制約。</p>
+    <ul>
+      <li><b>AI レビューの回数が増えた理由は、指摘の数でなく止め所の無さ。</b>今日の PR #36 は1回で止めた。</li>
+      <li><b>購買は販売の写し。</b>売掛金と買掛金、入金と支払の割当、売上と仕入の赤黒が対応する。</li>
+      <li><b>決定の記録と業務ルール集の間に、反映待ちの時間がある。</b>翌日の最初に反映する。</li>
+      <li><b>つまずき:</b> <code>sed -i</code> で置き換えた CRLF のファイルが LF になった。<code>sed -i 's/$/\r/'</code> で戻し、<code>file</code> で確かめた。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">06</span>成果物と次回</h2>
+    <p class="msg">Day64 は、段階4の設計を書き、今日の決定を業務ルール集に写し、権限のテストを4つの役割にする。</p>
+    <h3>sales-core（タグ day63）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day63/docs/decisions/2026-12-03.md">docs/decisions/2026-12-03.md</a>（新規。本人の決定4件）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day63/docs/onboarding.md">docs/onboarding.md</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day63/tests/SalesCore.E2E.Tests/Stage3PermissionE2ETests.cs">tests/SalesCore.E2E.Tests/Stage3PermissionE2ETests.cs</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/pull/36">kiyo015/sales-core#36</a></li>
+    </ul>
+    <h3>Study（タグ day63）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day63/2026-12-03/summary.md">2026-12-03/summary.md</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day63/2026-12-03/summary.html">2026-12-03/summary.html</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day63/study_plan_next_month.md">study_plan_next_month.md</a>（段階3の振り返りと段階4の計画）</li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day63/templates/team-CLAUDE.md">templates/team-CLAUDE.md</a></li>
+    </ul>
+    <div class="tbl">
+    <table>
+      <caption>表4　次のアクション</caption>
+      <thead><tr><th>誰が</th><th>何を</th><th>いつ</th></tr></thead>
+      <tbody>
+        <tr><td>Claude</td><td>段階4の設計、業務ルール集・業務フロー図への反映、4つの役割の権限のテスト</td><td>Day64</td></tr>
+        <tr><td>本人</td><td>sales-core のプラグインを dev-guard 1.4.1 に入れ直す（済んでいれば不要）</td><td>Day64 まで</td></tr>
+        <tr><td>Claude</td><td><code>ApiAuthenticationTests</code> の一時的な失敗を見張る</td><td>毎日</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>Day63 学習記録（2026-12-03）</span><span>記録の正本は summary.md</span>
+  </footer>
+
+</div>
+</body>
+</html>
