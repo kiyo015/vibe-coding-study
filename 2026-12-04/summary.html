@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day64 学習記録</title>
+<style>
+:root{
+  --ink:#1a1a1a;
+  --ink-2:#555555;
+  --ink-3:#8e8e8e;
+  --accent:#173f66;
+  --accent-tint:#eef3f8;
+  --hairline:#d9d9d9;
+  --fill-gray:#e7e9ec;
+  --paper:#ffffff;
+}
+html{color-scheme:light}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic",Meiryo,sans-serif;
+  font-size:15px;line-height:1.9;
+  border-top:6px solid var(--accent);
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:760px;margin:0 auto;padding:56px clamp(24px,6vw,48px) 96px}
+
+.doc-header{padding-bottom:28px;border-bottom:1px solid var(--ink)}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin:0 0 20px}
+h1{font-size:27px;line-height:1.5;letter-spacing:.02em;margin:0 0 12px;font-feature-settings:"palt" 1}
+.lead{font-size:14px;color:var(--ink-2);margin:0 0 24px;max-width:38em}
+.doc-meta{font-size:12px;color:var(--ink-3);display:flex;gap:24px;flex-wrap:wrap}
+
+.page>section{border-top:1px solid var(--hairline);padding-top:44px;margin-top:64px}
+.page>section:first-of-type{border-top:0;padding-top:0;margin-top:56px}
+h2{font-size:19px;letter-spacing:.03em;margin:0;font-feature-settings:"palt" 1}
+h2 .no{color:var(--accent);margin-right:14px;font-variant-numeric:tabular-nums}
+.msg{font-size:16px;font-weight:600;line-height:1.8;margin:18px 0 24px;max-width:36em}
+h3{font-size:15px;margin:36px 0 8px}
+p{margin:0 0 16px;max-width:42em}
+
+ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:41em}
+li{margin-bottom:6px}
+ul{list-style:none;padding-left:1.2em}
+ul li::before{content:"–";float:left;margin-left:-1.2em;color:var(--ink-3)}
+
+.summary{list-style:none;margin:24px 0 0;padding:0;counter-reset:s;max-width:44em}
+.summary li{counter-increment:s;position:relative;padding-left:2.4em;margin-bottom:14px}
+.summary li::before{
+  content:counter(s,decimal-leading-zero);position:absolute;left:0;top:.4em;
+  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+}
+
+.kpis{display:flex;flex-wrap:wrap;row-gap:24px;margin:32px 0 8px}
+.kpi{padding:2px 32px}
+.kpi:first-child{padding-left:0}
+.kpi+.kpi{border-left:1px solid var(--hairline)}
+.kpi .v{font-size:30px;font-weight:700;color:var(--accent);line-height:1.3;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi .v small{font-size:14px;font-weight:600;margin-left:2px}
+.kpi .l{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:6px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:28px 0 8px;font-size:13px;line-height:1.6}
+caption{text-align:left;font-size:12.5px;font-weight:600;margin-bottom:10px}
+th{font-size:12px;font-weight:600;text-align:left;padding:10px 12px;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:10px 12px;border-bottom:1px solid var(--hairline);vertical-align:top}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.c,td.c{text-align:center}
+td.hit{color:var(--accent);font-weight:700}
+td.miss{color:var(--ink-3)}
+tr.total td{border-top:1px solid var(--ink);border-bottom:2px solid var(--ink);
+  font-weight:600;background:var(--accent-tint)}
+
+.src{font-size:11.5px;color:var(--ink-3);margin:6px 0 0}
+.note{font-size:12.5px;color:var(--ink-2);border-left:2px solid var(--hairline);
+  padding:2px 0 2px 14px;margin:24px 0 16px;max-width:40em}
+.fig-scroll{overflow-x:auto}
+
+.chevrons{display:flex;margin:28px 0 8px;min-width:560px}
+.chev{flex:1;padding:9px 10px 9px 22px;font-size:12px;font-weight:600;line-height:1.5;
+  text-align:center;background:var(--fill-gray);margin-left:4px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.chev:first-child{margin-left:0;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.chev.on{background:var(--accent);color:#fff}
+.chev small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+
+figure{margin:32px 0 8px}
+figcaption{font-size:12.5px;font-weight:600;margin-bottom:14px}
+b,strong{font-weight:700}
+code{font-family:"Consolas","Courier New",monospace;font-size:.92em}
+pre{font-family:"Consolas","Courier New",monospace;font-size:11.5px;line-height:1.6;margin:16px 0;
+  padding:4px 0 4px 14px;border-left:2px solid var(--hairline);overflow-x:auto;white-space:pre}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--hairline);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--accent)}
+
+.doc-footer{margin-top:88px;padding-top:20px;border-top:1px solid var(--hairline);
+  font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  @page{size:A4;margin:16mm}
+  body{border-top-width:4px}
+  .page{max-width:none;padding:0}
+  .page>section{margin-top:48px;padding-top:32px}
+  table,.kpis,.chevrons{break-inside:avoid}
+  a{text-decoration:none}
+}
+.roadmap{min-width:560px;margin:28px 0 8px}
+.rm-row{display:grid;grid-template-columns:120px repeat(6,1fr);align-items:center}
+.rm-row.rm-head{border-bottom:1px solid var(--ink)}
+.rm-h{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:0 0 8px;letter-spacing:.04em}
+.rm-row:not(.rm-head){border-bottom:1px solid var(--hairline);padding:12px 0}
+.rm-lane{font-size:12px;font-weight:600;padding-right:12px;line-height:1.5}
+.rm-bar{font-size:11px;font-weight:600;line-height:1.4;padding:4px 10px;background:var(--fill-gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-bar.on{background:var(--accent);color:#fff}
+.rm-ms{font-size:11.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.matrix{display:grid;grid-template-columns:var(--mx-label,140px) repeat(var(--mx-cols,2),1fr);gap:18px 20px;margin:28px 0 8px;min-width:560px}
+.mx-h{font-size:11.5px;font-weight:600;color:var(--ink-2);text-align:center;align-self:end;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.mx-label{background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;font-size:12px;font-weight:700;line-height:1.5;padding:12px 10px}
+.mx-label small{font-size:10px;font-weight:600;opacity:.7;letter-spacing:.08em}
+.mx-label.alt{background:var(--fill-gray);color:var(--ink)}
+.mx-cell{font-size:12px;line-height:1.75}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-header">
+    <p class="eyebrow">学習記録 ／ Day64 ／ 基幹システム開発 段階4の1日目</p>
+    <h1>段階4の設計と、4つの役割の表</h1>
+    <p class="lead">役割「購買」を足して4つにし、役割の表に購買の列と段階4の7行を置いた。テストは役割を表の見出しから読み、コードの役割の一覧と直接比べる。段階4の設計を書き、Day63 の決定を業務ルール集・業務フロー図・ER 図に写した。</p>
+    <div class="doc-meta"><span>2026-12-04</span><span>対象: sales-core（設計・業務ルール集・役割・権限のテスト）、Study（計画シート）</span><span>段階4 / Day64</span></div>
+  </header>
+
+  <section>
+    <h2>サマリー</h2>
+    <ol class="summary">
+      <li><b>権限の前提を3件決めた。</b>参照は全員が全部見る、棚卸は購買と管理者、管理者は段階4の操作も全部できる。どれも推奨の案。</li>
+      <li><b>表とコードの食い違いを、どちらの向きからも止める形にした。</b>役割を表の見出しから読み、<code>Roles.All</code> と比べる。対照実験13通りのうち12通りを検出し、残る1通りは想定どおり。</li>
+      <li><b>PR #37 は CI 1回・AI レビュー1回で終わった。</b>Minor 4件は翌日に回した。次は Day65 の仕入先と仕入単価。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="no">01</span>本人の決定3件</h2>
+    <p class="msg">段階4の権限は、段階2・3と同じ「参照は全員、管理者は全部」の形に決まった。</p>
+    <div class="tbl">
+    <table>
+      <caption>表1　作業の前に聞いたこと（docs/decisions/2026-12-04.md）</caption>
+      <thead><tr><th>質問</th><th>決定</th><th>中身</th></tr></thead>
+      <tbody>
+        <tr><td>段階4の参照の範囲</td><td><b>全員が全部見る</b></td><td>購買も受注・売掛金を、営業も在庫・発注を見られる</td></tr>
+        <tr><td>棚卸の役割</td><td><b>購買と管理者</b></td><td>在庫を数えるのは現場（購買）。最初の在庫を入れるのも同じ役割</td></tr>
+        <tr><td>管理者と段階4の操作</td><td><b>管理者は全部できる</b></td><td>段階2・3と同じ</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>役割の表と段階4の設計</h2>
+    <p class="msg">役割の表に購買の列と段階4の7行を先に置いた。引当の表は作らず、同時の出荷の指示は版数と検査制約の二重で止める。</p>
+    <div class="tbl">
+    <table>
+      <caption>表2　役割の表に足した段階4の7行（○ = できる）</caption>
+      <thead><tr><th>操作</th><th class="c" style="white-space:nowrap">営業</th><th class="c" style="white-space:nowrap">経理</th><th class="c" style="white-space:nowrap">購買</th><th class="c" style="white-space:nowrap">管理者</th></tr></thead>
+      <tbody>
+        <tr><td>仕入先・仕入単価・在庫・棚卸・発注・入荷・仕入・仕入先の請求書・支払・買掛金の残高の参照</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">○</td></tr>
+        <tr><td>仕入先・仕入単価の登録・変更</td><td class="c">―</td><td class="c">―</td><td class="c">―</td><td class="c">○</td></tr>
+        <tr><td>棚卸</td><td class="c">―</td><td class="c">―</td><td class="c">○</td><td class="c">○</td></tr>
+        <tr><td>発注の登録・取消</td><td class="c">―</td><td class="c">―</td><td class="c">○</td><td class="c">○</td></tr>
+        <tr><td>入荷・検収</td><td class="c">―</td><td class="c">―</td><td class="c">○</td><td class="c">○</td></tr>
+        <tr><td>仕入先の請求書の登録・照合</td><td class="c">―</td><td class="c">○</td><td class="c">―</td><td class="c">○</td></tr>
+        <tr><td>支払の登録・取消</td><td class="c">―</td><td class="c">○</td><td class="c">―</td><td class="c">○</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="src">出所: sales-core docs/domain/business-rules.md。既存の参照の3行は購買も ○、既存の操作の行は購買を ― にした。発注の承認・仕入の取消・買掛金の月次締めの行は、作る日の前に聞く。</p>
+
+    <h3>設計の文書（docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md）</h3>
+    <ul>
+      <li><b>引当は「確定していない出荷の指示」そのもの。</b>引当の表（<code>stock_allocations</code>）は作らない。引当と出荷の指示が食い違う余地が無い。</li>
+      <li><b>使える数を超えない、を同時の操作でも守る。</b>在庫の行の版数と DB の検査制約の二重。段階3の入金と同じ形で、Day67 に <code>GatedSessions</code> で確かめる。</li>
+      <li><b>完了の確かめ方の表と「通らない経路」の必須の3種類</b>（日付の境目・省いた入力・同時の操作）の枠を作り、Day64 の行を埋めた。</li>
+      <li><b>業務フロー図・ER 図も直した。</b>引当は出荷の指示の時に。<code>stock_allocations</code> と理由「倉庫間移動」を消した。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>テストと対照実験</h2>
+    <p class="msg">役割を表の見出しから読み、コードの一覧と比べるテストを1件置いた。表とコードのどちらに足し忘れても止まる。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">4<small>件</small></div><div class="l">RED（購買の名前だけ）</div></div>
+      <div class="kpi"><div class="v">791<small>件</small></div><div class="l">テスト合格（+4）</div></div>
+      <div class="kpi"><div class="v">12<small>/13</small></div><div class="l">対照実験で検出</div></div>
+      <div class="kpi"><div class="v">0</div><div class="l">Release ビルドの警告</div></div>
+    </div>
+    <p class="src">テストの内訳: Domain 337・Web 48・アーキテクチャ 23・結合 358・端から端まで 25。RED は PermissionTests 2・API 1・Web 1。</p>
+    <figure>
+      <figcaption>図1　対照実験13通りで落ちたテストの件数（C = 結合と Web、E = 端から端まで）</figcaption>
+      <div class="fig-scroll">
+<svg viewBox="0 0 680 362" role="img" aria-label="対照実験13通りで落ちたテストの件数">
+<text x="250" y="16" font-size="11" fill="#8e8e8e">落ちたテストの件数</text>
+<line x1="250" y1="24" x2="250" y2="338" stroke="#a8adb5" stroke-width="1"/>
+<text x="0" y="42" font-size="11.5" font-weight="600" fill="#1a1a1a">C1</text>
+<text x="30" y="42" font-size="11.5" fill="#555555">参照から購買を抜く</text>
+<rect x="250" y="32" width="120" height="14" fill="#c9ccd1"/>
+<text x="376" y="43" font-size="11.5" fill="#1a1a1a">3</text>
+<text x="0" y="66" font-size="11.5" font-weight="600" fill="#1a1a1a">C2</text>
+<text x="30" y="66" font-size="11.5" fill="#555555">Roles.All から購買を抜く</text>
+<rect x="250" y="56" width="120" height="14" fill="#c9ccd1"/>
+<text x="376" y="67" font-size="11.5" fill="#1a1a1a">3</text>
+<text x="0" y="90" font-size="11.5" font-weight="600" fill="#1a1a1a">C3</text>
+<text x="30" y="90" font-size="11.5" fill="#555555">購買に出荷の指示</text>
+<rect x="250" y="80" width="80" height="14" fill="#c9ccd1"/>
+<text x="336" y="91" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="114" font-size="11.5" font-weight="600" fill="#1a1a1a">C4</text>
+<text x="30" y="114" font-size="11.5" fill="#555555">表で購買に締め請求</text>
+<rect x="250" y="104" width="80" height="14" fill="#c9ccd1"/>
+<text x="336" y="115" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="138" font-size="11.5" font-weight="600" fill="#1a1a1a">C5</text>
+<text x="30" y="138" font-size="11.5" fill="#555555">見出しの列の順を入替</text>
+<rect x="250" y="128" width="160" height="14" fill="#c9ccd1"/>
+<text x="416" y="139" font-size="11.5" fill="#1a1a1a">4</text>
+<text x="0" y="162" font-size="11.5" font-weight="600" fill="#1a1a1a">C6</text>
+<text x="30" y="162" font-size="11.5" fill="#555555">RowsWithoutUseCases から1行</text>
+<rect x="250" y="152" width="40" height="14" fill="#c9ccd1"/>
+<text x="296" y="163" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="186" font-size="11.5" font-weight="600" fill="#1a1a1a">C7</text>
+<text x="30" y="186" font-size="11.5" fill="#555555">○・― 以外のセル</text>
+<rect x="250" y="176" width="320" height="14" fill="#c9ccd1"/>
+<text x="576" y="187" font-size="11.5" fill="#1a1a1a">8</text>
+<text x="0" y="210" font-size="11.5" font-weight="600" fill="#1a1a1a">C8</text>
+<text x="30" y="210" font-size="11.5" fill="#555555">棚卸の行の購買のセル</text>
+<text x="256" y="211" font-size="11.5" font-weight="700" fill="#173f66">0 — 通った（想定どおり。操作がまだ無い行）</text>
+<text x="0" y="234" font-size="11.5" font-weight="600" fill="#1a1a1a">C9</text>
+<text x="30" y="234" font-size="11.5" fill="#555555">1行の列を1つ欠く</text>
+<rect x="250" y="224" width="320" height="14" fill="#c9ccd1"/>
+<text x="576" y="235" font-size="11.5" fill="#1a1a1a">8</text>
+<text x="0" y="258" font-size="11.5" font-weight="600" fill="#1a1a1a">E1</text>
+<text x="30" y="258" font-size="11.5" fill="#555555">参照から購買を抜く</text>
+<rect x="250" y="248" width="80" height="14" fill="#c9ccd1"/>
+<text x="336" y="259" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="282" font-size="11.5" font-weight="600" fill="#1a1a1a">E2</text>
+<text x="30" y="282" font-size="11.5" fill="#555555">購買に出荷の指示</text>
+<rect x="250" y="272" width="40" height="14" fill="#c9ccd1"/>
+<text x="296" y="283" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="306" font-size="11.5" font-weight="600" fill="#1a1a1a">E3</text>
+<text x="30" y="306" font-size="11.5" fill="#555555">購買に見積の操作</text>
+<rect x="250" y="296" width="80" height="14" fill="#c9ccd1"/>
+<text x="336" y="307" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="330" font-size="11.5" font-weight="600" fill="#1a1a1a">E4</text>
+<text x="30" y="330" font-size="11.5" fill="#555555">購買に入金の登録</text>
+<rect x="250" y="320" width="80" height="14" fill="#c9ccd1"/>
+<text x="336" y="331" font-size="11.5" fill="#1a1a1a">2</text>
+</svg>
+      </div>
+    </figure>
+    <p class="src">C8 は、操作がまだ無い行（<code>RowsWithoutUseCases</code>）なので、どのテストも見ない。棚卸を作る Day66 に <code>UseCasesByRow</code> へ移すと効く。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>CI と AI レビュー</h2>
+    <p class="msg">「マージ可」の後の Minor を翌日に回す試みは、2本続けて1回で止まった。</p>
+    <div class="tbl">
+    <table>
+      <caption>表3　PR #37 の結果</caption>
+      <thead><tr><th>項目</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>CI</td><td>1回で成功（2件）</td></tr>
+        <tr><td>AI レビュー</td><td>1回で「マージ可」（$0.5516・42秒）。Critical・Important は0件</td></tr>
+        <tr><td>Minor 4件（Day65 へ）</td><td><code>CLAUDE.md</code> に「×3役割」が残る／<code>RoleTable</code> の表の探し方が緩い／購買の並びがファイルで違う／業務ルール集に「7行のセルはまだどのテストも見ない」が無い</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>学んだことと、つまずき</h2>
+    <p class="msg">表に行を置くのは忘れないための目印で、検査ではない。検査になるのは、操作を作ってテストに移した日から。</p>
+    <ul>
+      <li><b>2つの一覧は、片方から読むだけでなく直接比べる。</b>以前はコードから役割を読んで表を引いていたので、どちらかに足し忘れても黙って食い違えた（C2・C5 で確認）。</li>
+      <li><b>設計の多くは段階3の写しで決まった。</b>同時の操作を版数と検査制約の二重で止める形は、入金の消込の形そのもの。</li>
+      <li><b>決定を写すと、ほかの文書の古さも見つかる。</b>引当の時点を直すと、業務フロー図・ER 図・範囲の設計が同じ古い前提を持っていた。</li>
+    </ul>
+    <h3>つまずき1　対照実験が古いビルドのまま流れた</h3>
+    <div class="fig-scroll"><div class="chevrons">
+      <div class="chev">控えを取る<small>cp f f.bak</small></div>
+      <div class="chev">誤りを入れて流す</div>
+      <div class="chev on">控えで戻す<small>更新時刻が古くなる</small></div>
+      <div class="chev on">次の実験<small>ビルドが走らない</small></div>
+      <div class="chev">前の dll で流れる</div>
+    </div></div>
+    <p>C4〜C9 の6通りが、C3 の誤りの入った dll のまま流れていた。戻した後に <code>touch</code> する形に直し、6通りをやり直した。表と図はやり直した後の結果。</p>
+    <h3>つまずき2　段階2のテストが「役割は3つ」を固定していた</h3>
+    <p>RED では権限のテストだけを流していたので、全体を流すまで <code>AccountTests</code> の失敗に気付かなかった。4つに直した。役割を足す時は、全体を流してから RED を決める。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">06</span>成果物と次回</h2>
+    <p class="msg">Day65 は、仕入先と仕入単価のマスタ。作業の前に、仕入単価の期間と仕入先の締め日・支払条件を聞く。</p>
+    <h3>sales-core（タグ day64）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day64/docs/decisions/2026-12-04.md">docs/decisions/2026-12-04.md</a>（新規。本人の決定3件）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day64/docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md">docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md</a>（新規。段階4の設計）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day64/docs/domain/business-rules.md">docs/domain/business-rules.md</a>（役割の表、「5. 購買」「6. 在庫」）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day64/docs/domain/business-flow.md">docs/domain/business-flow.md</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day64/docs/domain/er-diagram.md">docs/domain/er-diagram.md</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day64/src/SalesCore.Application/Roles.cs">src/SalesCore.Application/Roles.cs</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day64/tests/SalesCore.Integration.Tests/RoleTable.cs">tests/SalesCore.Integration.Tests/RoleTable.cs</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day64/tests/SalesCore.Integration.Tests/PermissionTests.cs">tests/SalesCore.Integration.Tests/PermissionTests.cs</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/pull/37">kiyo015/sales-core#37</a></li>
+    </ul>
+    <h3>Study（タグ day64）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day64/2026-12-04/summary.md">2026-12-04/summary.md</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day64/2026-12-04/summary.html">2026-12-04/summary.html</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day64/study_plan_next_month.md">study_plan_next_month.md</a></li>
+    </ul>
+    <div class="tbl">
+    <table>
+      <caption>表4　次のアクション</caption>
+      <thead><tr><th>誰が</th><th>何を</th><th>いつ</th></tr></thead>
+      <tbody>
+        <tr><td>Claude</td><td>仕入先と仕入単価（Domain・永続化・API・画面）、PR #37 の Minor 4件</td><td>Day65</td></tr>
+        <tr><td>本人</td><td>開発用の購買の利用者を置くなら、パスワードを user-secrets に入れる</td><td>Day71 まで</td></tr>
+        <tr><td>本人</td><td>sales-core のプラグインを dev-guard 1.4.1 に入れ直す（済んでいれば不要）</td><td>Day65 まで</td></tr>
+        <tr><td>Claude</td><td><code>ApiAuthenticationTests</code> の一時的な失敗を見張る</td><td>毎日</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>Day64 学習記録（2026-12-04）</span><span>記録の正本は summary.md</span>
+  </footer>
+
+</div>
+</body>
+</html>
