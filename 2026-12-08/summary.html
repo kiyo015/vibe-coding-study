@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day66 学習記録（2026-12-08）— 在庫の履歴と棚卸</title>
+<style>
+:root{
+  --ink:#1a1a1a;
+  --ink-2:#555555;
+  --ink-3:#8e8e8e;
+  --accent:#173f66;
+  --accent-tint:#eef3f8;
+  --hairline:#d9d9d9;
+  --fill-gray:#e7e9ec;
+  --paper:#ffffff;
+}
+html{color-scheme:light}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic",Meiryo,sans-serif;
+  font-size:15px;line-height:1.9;
+  border-top:6px solid var(--accent);
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:760px;margin:0 auto;padding:56px clamp(24px,6vw,48px) 96px}
+
+.doc-header{padding-bottom:28px;border-bottom:1px solid var(--ink)}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin:0 0 20px}
+h1{font-size:27px;line-height:1.5;letter-spacing:.02em;margin:0 0 12px;font-feature-settings:"palt" 1}
+.lead{font-size:14px;color:var(--ink-2);margin:0 0 24px;max-width:38em}
+.doc-meta{font-size:12px;color:var(--ink-3);display:flex;gap:24px;flex-wrap:wrap}
+
+.page>section{border-top:1px solid var(--hairline);padding-top:44px;margin-top:64px}
+.page>section:first-of-type{border-top:0;padding-top:0;margin-top:56px}
+h2{font-size:19px;letter-spacing:.03em;margin:0;font-feature-settings:"palt" 1}
+h2 .no{color:var(--accent);margin-right:14px;font-variant-numeric:tabular-nums}
+.msg{font-size:16px;font-weight:600;line-height:1.8;margin:18px 0 24px;max-width:36em}
+h3{font-size:15px;margin:36px 0 8px}
+p{margin:0 0 16px;max-width:42em}
+
+ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:41em}
+li{margin-bottom:6px}
+ul{list-style:none;padding-left:1.2em}
+ul li::before{content:"–";float:left;margin-left:-1.2em;color:var(--ink-3)}
+
+.summary{list-style:none;margin:24px 0 0;padding:0;counter-reset:s;max-width:44em}
+.summary li{counter-increment:s;position:relative;padding-left:2.4em;margin-bottom:14px}
+.summary li::before{
+  content:counter(s,decimal-leading-zero);position:absolute;left:0;top:.4em;
+  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+}
+
+.kpis{display:flex;flex-wrap:wrap;row-gap:24px;margin:32px 0 8px}
+.kpi{padding:2px 32px}
+.kpi:first-child{padding-left:0}
+.kpi+.kpi{border-left:1px solid var(--hairline)}
+.kpi .v{font-size:30px;font-weight:700;color:var(--accent);line-height:1.3;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi .v small{font-size:14px;font-weight:600;margin-left:2px}
+.kpi .l{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:6px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:28px 0 8px;font-size:13px;line-height:1.6}
+caption{text-align:left;font-size:12.5px;font-weight:600;margin-bottom:10px}
+th{font-size:12px;font-weight:600;text-align:left;padding:10px 12px;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:10px 12px;border-bottom:1px solid var(--hairline);vertical-align:top}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.c,td.c{text-align:center}
+td.hit{color:var(--accent);font-weight:700}
+td.miss{color:var(--ink-3)}
+tr.total td{border-top:1px solid var(--ink);border-bottom:2px solid var(--ink);
+  font-weight:600;background:var(--accent-tint)}
+
+.src{font-size:11.5px;color:var(--ink-3);margin:6px 0 0}
+.note{font-size:12.5px;color:var(--ink-2);border-left:2px solid var(--hairline);
+  padding:2px 0 2px 14px;margin:24px 0 16px;max-width:40em}
+.fig-scroll{overflow-x:auto}
+
+.chevrons{display:flex;margin:28px 0 8px;min-width:560px}
+.chev{flex:1;padding:9px 10px 9px 22px;font-size:12px;font-weight:600;line-height:1.5;
+  text-align:center;background:var(--fill-gray);margin-left:4px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.chev:first-child{margin-left:0;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.chev.on{background:var(--accent);color:#fff}
+.chev small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+
+figure{margin:32px 0 8px}
+figcaption{font-size:12.5px;font-weight:600;margin-bottom:14px}
+b,strong{font-weight:700}
+code{font-family:"Consolas","Courier New",monospace;font-size:.92em}
+pre{font-family:"Consolas","Courier New",monospace;font-size:11.5px;line-height:1.6;margin:16px 0;
+  padding:4px 0 4px 14px;border-left:2px solid var(--hairline);overflow-x:auto;white-space:pre}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--hairline);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--accent)}
+
+.doc-footer{margin-top:88px;padding-top:20px;border-top:1px solid var(--hairline);
+  font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  @page{size:A4;margin:16mm}
+  body{border-top-width:4px}
+  .page{max-width:none;padding:0}
+  .page>section{margin-top:48px;padding-top:32px}
+  table,.kpis,.chevrons{break-inside:avoid}
+  a{text-decoration:none}
+}
+.roadmap{min-width:560px;margin:28px 0 8px}
+.rm-row{display:grid;grid-template-columns:120px repeat(6,1fr);align-items:center}
+.rm-row.rm-head{border-bottom:1px solid var(--ink)}
+.rm-h{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:0 0 8px;letter-spacing:.04em}
+.rm-row:not(.rm-head){border-bottom:1px solid var(--hairline);padding:12px 0}
+.rm-lane{font-size:12px;font-weight:600;padding-right:12px;line-height:1.5}
+.rm-bar{font-size:11px;font-weight:600;line-height:1.4;padding:4px 10px;background:var(--fill-gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-bar.on{background:var(--accent);color:#fff}
+.rm-ms{font-size:11.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.matrix{display:grid;grid-template-columns:var(--mx-label,140px) repeat(var(--mx-cols,2),1fr);gap:18px 20px;margin:28px 0 8px;min-width:560px}
+.mx-h{font-size:11.5px;font-weight:600;color:var(--ink-2);text-align:center;align-self:end;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.mx-label{background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;font-size:12px;font-weight:700;line-height:1.5;padding:12px 10px}
+.mx-label small{font-size:10px;font-weight:600;opacity:.7;letter-spacing:.08em}
+.mx-label.alt{background:var(--fill-gray);color:var(--ink)}
+.mx-cell{font-size:12px;line-height:1.75}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-header">
+    <p class="eyebrow">学習記録 ／ Day66 ／ 基幹システム開発 段階4の3日目</p>
+    <h1>在庫は履歴に足すだけ、棚卸で最初の在庫を入れる</h1>
+    <p class="lead">入出庫の履歴と、その写しの在庫の表を作った。実在庫を変える口は1つだけにし、負にする入出庫は Domain と DB の両方で止める。棚卸は倉庫の全商品を数え、確定すると帳簿との差を調整の入出庫にする。実施中の棚卸は倉庫ごとに1つ。</p>
+    <div class="doc-meta"><span>2026-12-08</span><span>対象: sales-core（Domain・DB・操作・権限のテスト）、Study（計画シート）</span><span>段階4 / Day66</span></div>
+  </header>
+
+  <section>
+    <h2>サマリー</h2>
+    <ol class="summary">
+      <li><b>棚卸の決まりは4件とも推奨の案に決まった。</b>棚卸の間は倉庫ごとに入出庫を止める、倉庫の全商品を数える、中止できる、棚卸日は開始した日。</li>
+      <li><b>在庫の表は、履歴から計算し直した値と一致する。</b>完了条件のテストは、2つの倉庫で最初の在庫を入れ、中止を挟み、2回目の棚卸で差を調整して、手の計算と履歴の足し上げの両方と比べる。テストは892件（+38）。</li>
+      <li><b>対照実験23通りで22通りを検出。</b>Day64 から残っていた「まだ操作の無い行は検査されない」穴が、今日の行の移動で塞がった。PR #39 は CI 1回・AI レビュー1回で「マージ可」。Minor 3件は Day67 へ。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="no">01</span>本人の決定4件</h2>
+    <p class="msg">数えている間に帳簿を動かさない。止めるのは出荷・入荷の側で、作る日（Day67・Day70）に入れる。</p>
+    <div class="tbl">
+    <table>
+      <caption>表1　作業の前に聞いたこと（docs/decisions/2026-12-08.md）</caption>
+      <thead><tr><th>質問</th><th>決定</th><th>中身</th></tr></thead>
+      <tbody>
+        <tr><td>棚卸の間の入出庫</td><td><b>倉庫ごとに止める</b></td><td>実施中の棚卸がある倉庫では、出荷の確定と入荷を拒む。止めるのは出荷（Day67）と入荷（Day70）の側</td></tr>
+        <tr><td>棚卸の範囲</td><td><b>倉庫の全商品</b></td><td>開始の時に帳簿にある商品を並べる。全部数えないと確定できない。帳簿に無い商品は足せる</td></tr>
+        <tr><td>棚卸の中止</td><td><b>中止できる</b></td><td>状態だけ変える。調整の入出庫は作らない</td></tr>
+        <tr><td>棚卸日</td><td><b>開始した日</b></td><td>入力しない。日本時間の今日</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>作ったもの</h2>
+    <p class="msg">実在庫を変えるのは <code>Stock.Move</code> だけ。必ず履歴の行を1つ返すので、写しと履歴がずれない。</p>
+    <div class="fig-scroll"><div class="chevrons">
+      <div class="chev">開始<small>実在庫 &gt; 0 を並べる</small></div>
+      <div class="chev">数える<small>0以上、帳簿に無い商品も</small></div>
+      <div class="chev on">確定<small>差だけ調整の入出庫</small></div>
+      <div class="chev">中止<small>状態だけ変える</small></div>
+    </div></div>
+    <div class="tbl">
+    <table>
+      <caption>表2　層ごとの中身</caption>
+      <thead><tr><th>層</th><th>中身</th></tr></thead>
+      <tbody>
+        <tr><td>Domain</td><td><code>Stock</code>（実在庫。<code>Move</code> が0の入出庫と負にする入出庫を拒む）、<code>StockMovement</code>（履歴）、<code>Stocktake</code>（開始・数える・確定・中止）。確定の前に、全行を数えたこと、帳簿の数が開始の時から変わっていないことを確かめる</td></tr>
+        <tr><td>DB</td><td><code>stocks</code>・<code>stock_movements</code>・<code>stocktakes</code>・<code>stocktake_lines</code>。検査制約3つ（実在庫 ≥ 0、入出庫の数 ≠ 0、数えた数 ≥ 0）。部分一意索引 <code>IX_stocktakes_warehouse_id</code>（実施中だけ）→ 409</td></tr>
+        <tr><td>同時の操作</td><td>同時の開始は一意索引で、同時の確定・確定と数え直しは棚卸の版数で止める。明細を足す・直すと棚卸の版数が上がる（<code>TouchRoots</code> を広げた）</td></tr>
+        <tr><td>操作</td><td>在庫の一覧と棚卸の参照は <code>ViewPurchasing</code>（全員）。開始・数える・確定・中止は <code>Stocktake</code>（購買と管理者）。API と画面はまだ（画面は Day68）</td></tr>
+        <tr><td>権限のテスト</td><td>「棚卸」の行を <code>RowsWithoutUseCases</code> から <code>UseCasesByRow</code> へ</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>完了条件のテストの流れ（日本時間 2030-04-01 00:30 から）</h3>
+    <div class="tbl">
+    <table>
+      <caption>表3　棚卸を3回して、在庫の表を2通りの計算と比べる</caption>
+      <thead><tr><th>日</th><th>操作</th><th>在庫の変化</th></tr></thead>
+      <tbody>
+        <tr><td>4/1</td><td>W01 で P001 を10・P002 を2.5、W02 で P001 を4と数えて確定</td><td>最初の在庫が入る（在庫の行を作る）</td></tr>
+        <tr><td>4/10</td><td>W01 で始めて中止</td><td>変わらない</td></tr>
+        <tr><td>4/15</td><td>W01 で P001 を8・P002 を2.5と数えて確定</td><td>P001 だけ −2 の調整</td></tr>
+        <tr class="total"><td>結果</td><td colspan="2">W01 P001 8、W01 P002 2.5、W02 P001 4。手で計算した値とも、履歴を足し上げた値とも一致</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>PR #38 の Minor 5件</h3>
+    <ul>
+      <li>「月次締め」の説明のコメントを、その行の直前に戻した。</li>
+      <li>DB で仕入先・商品を無効にしてから仕入単価を登録し、拒まれることを確かめる結合テストを足した。</li>
+      <li>ER 図の <code>closing_day</code> を <code>integer</code> に。<code>RoleTable</code> は次の見出しまでの範囲で表を探す。<code>TermsText</code> は <code>MonthText</code> を使う。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>テストと対照実験</h2>
+    <p class="msg">23通りのうち22通りを検出。通った1通りは、Domain が倉庫で絞るので想定どおり。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">35<small>/36</small></div><div class="l">RED（Domain 22/22・結合 13/14）</div></div>
+      <div class="kpi"><div class="v">892<small>件</small></div><div class="l">テスト合格（+38）</div></div>
+      <div class="kpi"><div class="v">22<small>/23</small></div><div class="l">対照実験で検出</div></div>
+      <div class="kpi"><div class="v">0</div><div class="l">Release ビルドの警告</div></div>
+    </div>
+    <p class="src">テストの内訳: Domain 394・Web 48・アーキテクチャ 23・結合 402・端から端まで 25。</p>
+    <figure>
+      <figcaption>図1　対照実験23通りで落ちたテストの件数</figcaption>
+      <div class="fig-scroll">
+<svg viewBox="0 0 680 582" role="img" aria-label="対照実験23通りで落ちたテストの件数">
+<text x="250" y="16" font-size="11" fill="#8e8e8e">落ちたテストの件数（D = Domain、I = 結合）</text>
+<line x1="250" y1="24" x2="250" y2="568" stroke="#a8adb5" stroke-width="1"/>
+<text x="0" y="42" font-size="11.5" font-weight="600" fill="#1a1a1a">Y1</text>
+<text x="40" y="42" font-size="11.5" fill="#555555">負にする出庫を止めない</text>
+<rect x="250" y="32" width="20" height="14" fill="#c9ccd1"/>
+<text x="276" y="43" font-size="11.5" fill="#1a1a1a">1（D1）</text>
+<text x="0" y="66" font-size="11.5" font-weight="600" fill="#1a1a1a">Y2</text>
+<text x="40" y="66" font-size="11.5" fill="#555555">ちょうど0の出庫を止める</text>
+<rect x="250" y="56" width="20" height="14" fill="#c9ccd1"/>
+<text x="276" y="67" font-size="11.5" fill="#1a1a1a">1（D1）</text>
+<text x="0" y="90" font-size="11.5" font-weight="600" fill="#1a1a1a">Y3</text>
+<text x="40" y="90" font-size="11.5" fill="#555555">0の入出庫を許す</text>
+<rect x="250" y="80" width="20" height="14" fill="#c9ccd1"/>
+<text x="276" y="91" font-size="11.5" fill="#1a1a1a">1（D1）</text>
+<text x="0" y="114" font-size="11.5" font-weight="600" fill="#1a1a1a">Y4</text>
+<text x="40" y="114" font-size="11.5" fill="#555555">実在庫0の商品も並べる</text>
+<rect x="250" y="104" width="20" height="14" fill="#c9ccd1"/>
+<text x="276" y="115" font-size="11.5" fill="#1a1a1a">1（D1）</text>
+<text x="0" y="138" font-size="11.5" font-weight="600" fill="#1a1a1a">Y5</text>
+<text x="40" y="138" font-size="11.5" fill="#555555">ほかの倉庫も並べる</text>
+<rect x="250" y="128" width="40" height="14" fill="#c9ccd1"/>
+<text x="296" y="139" font-size="11.5" fill="#1a1a1a">2（D2）</text>
+<text x="0" y="162" font-size="11.5" font-weight="600" fill="#1a1a1a">Y6</text>
+<text x="40" y="162" font-size="11.5" fill="#555555">実施中でも始められる</text>
+<rect x="250" y="152" width="40" height="14" fill="#c9ccd1"/>
+<text x="296" y="163" font-size="11.5" fill="#1a1a1a">2（D1・I1）</text>
+<text x="0" y="186" font-size="11.5" font-weight="600" fill="#1a1a1a">Y7</text>
+<text x="40" y="186" font-size="11.5" fill="#555555">数え忘れでも確定</text>
+<rect x="250" y="176" width="20" height="14" fill="#c9ccd1"/>
+<text x="276" y="187" font-size="11.5" fill="#1a1a1a">1（D1）</text>
+<text x="0" y="210" font-size="11.5" font-weight="600" fill="#1a1a1a">Y8</text>
+<text x="40" y="210" font-size="11.5" fill="#555555">帳簿が変わっても確定</text>
+<rect x="250" y="200" width="20" height="14" fill="#c9ccd1"/>
+<text x="276" y="211" font-size="11.5" fill="#1a1a1a">1（D1）</text>
+<text x="0" y="234" font-size="11.5" font-weight="600" fill="#1a1a1a">Y9</text>
+<text x="40" y="234" font-size="11.5" fill="#555555">差0でも調整を作る</text>
+<rect x="250" y="224" width="40" height="14" fill="#c9ccd1"/>
+<text x="296" y="235" font-size="11.5" fill="#1a1a1a">2（D1・I1）</text>
+<text x="0" y="258" font-size="11.5" font-weight="600" fill="#1a1a1a">Y10</text>
+<text x="40" y="258" font-size="11.5" fill="#555555">確定で状態を変えない</text>
+<rect x="250" y="248" width="160" height="14" fill="#c9ccd1"/>
+<text x="416" y="259" font-size="11.5" fill="#1a1a1a">8（D4・I4）</text>
+<text x="0" y="282" font-size="11.5" font-weight="600" fill="#1a1a1a">Y11</text>
+<text x="40" y="282" font-size="11.5" fill="#555555">中止で状態を変えない</text>
+<rect x="250" y="272" width="140" height="14" fill="#c9ccd1"/>
+<text x="396" y="283" font-size="11.5" fill="#1a1a1a">7（D5・I2）</text>
+<text x="0" y="306" font-size="11.5" font-weight="600" fill="#1a1a1a">Y12</text>
+<text x="40" y="306" font-size="11.5" fill="#555555">実施中か確かめない</text>
+<rect x="250" y="296" width="140" height="14" fill="#c9ccd1"/>
+<text x="396" y="307" font-size="11.5" fill="#1a1a1a">7（D6・I1）</text>
+<text x="0" y="330" font-size="11.5" font-weight="600" fill="#1a1a1a">Y13</text>
+<text x="40" y="330" font-size="11.5" fill="#555555">無効な商品を足せる</text>
+<rect x="250" y="320" width="20" height="14" fill="#c9ccd1"/>
+<text x="276" y="331" font-size="11.5" fill="#1a1a1a">1（I1）</text>
+<text x="0" y="354" font-size="11.5" font-weight="600" fill="#1a1a1a">Y14</text>
+<text x="40" y="354" font-size="11.5" fill="#555555">負の数を数えられる</text>
+<rect x="250" y="344" width="20" height="14" fill="#c9ccd1"/>
+<text x="276" y="355" font-size="11.5" fill="#1a1a1a">1（D1）</text>
+<text x="0" y="378" font-size="11.5" font-weight="600" fill="#1a1a1a">Y15</text>
+<text x="40" y="378" font-size="11.5" fill="#555555">調整の日付が棚卸日でない</text>
+<rect x="250" y="368" width="40" height="14" fill="#c9ccd1"/>
+<text x="296" y="379" font-size="11.5" fill="#1a1a1a">2（D1・I1）</text>
+<text x="0" y="402" font-size="11.5" font-weight="600" fill="#1a1a1a">Y16</text>
+<text x="40" y="402" font-size="11.5" fill="#555555">棚卸日を UTC で取る</text>
+<rect x="250" y="392" width="40" height="14" fill="#c9ccd1"/>
+<text x="296" y="403" font-size="11.5" fill="#1a1a1a">2（I2）</text>
+<text x="0" y="426" font-size="11.5" font-weight="600" fill="#1a1a1a">Y17</text>
+<text x="40" y="426" font-size="11.5" fill="#555555">明細で版数を上げない</text>
+<rect x="250" y="416" width="20" height="14" fill="#c9ccd1"/>
+<text x="276" y="427" font-size="11.5" fill="#1a1a1a">1（I1）</text>
+<text x="0" y="450" font-size="11.5" font-weight="600" fill="#1a1a1a">Y18</text>
+<text x="40" y="450" font-size="11.5" fill="#555555">一意索引の 409 を消す</text>
+<rect x="250" y="440" width="40" height="14" fill="#c9ccd1"/>
+<text x="296" y="451" font-size="11.5" fill="#1a1a1a">2（I2）</text>
+<text x="0" y="474" font-size="11.5" font-weight="600" fill="#1a1a1a">Y19</text>
+<text x="40" y="474" font-size="11.5" fill="#555555">営業に Stocktake を許す</text>
+<rect x="250" y="464" width="20" height="14" fill="#c9ccd1"/>
+<text x="276" y="475" font-size="11.5" fill="#1a1a1a">1（I1）</text>
+<text x="0" y="498" font-size="11.5" font-weight="600" fill="#1a1a1a">Y20</text>
+<text x="40" y="498" font-size="11.5" fill="#555555">表で営業に棚卸を許す</text>
+<rect x="250" y="488" width="20" height="14" fill="#173f66"/>
+<text x="276" y="499" font-size="11.5" fill="#1a1a1a">1（I1。Day64 の C8 が今日から効く）</text>
+<text x="0" y="522" font-size="11.5" font-weight="600" fill="#1a1a1a">Y21</text>
+<text x="40" y="522" font-size="11.5" fill="#555555">開始の権限を参照に</text>
+<rect x="250" y="512" width="20" height="14" fill="#c9ccd1"/>
+<text x="276" y="523" font-size="11.5" fill="#1a1a1a">1（I1）</text>
+<text x="0" y="546" font-size="11.5" font-weight="600" fill="#1a1a1a">Y22</text>
+<text x="40" y="546" font-size="11.5" fill="#555555">確定で全倉庫の在庫を読む</text>
+<text x="256" y="547" font-size="11.5" font-weight="700" fill="#173f66">0 — 通った（想定どおり。Domain が倉庫で絞る）</text>
+<text x="0" y="570" font-size="11.5" font-weight="600" fill="#1a1a1a">Y23</text>
+<text x="40" y="570" font-size="11.5" fill="#555555">作った在庫の行を保存しない</text>
+<rect x="250" y="560" width="60" height="14" fill="#c9ccd1"/>
+<text x="316" y="571" font-size="11.5" fill="#1a1a1a">3（I3）</text>
+</svg>
+      </div>
+    </figure>
+    <ul>
+      <li><b>Y20 が今日から検出される。</b>Day64 の C8（表で営業に棚卸を許しても通った）は、「棚卸」の行を <code>UseCasesByRow</code> に移したことで落ちるようになった。</li>
+      <li><b>Y8 は、止める側がまだ無くても誤った調整を入れない柵。</b>出荷・入荷を止めるのは Day67・Day70 だが、確定の前の「帳簿が変わっていないか」で先に止まる。</li>
+      <li><b>Y22 は想定どおり通った。</b>ユースケースが全倉庫の在庫を渡しても、Domain が棚卸の倉庫で絞る。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>CI と AI レビュー</h2>
+    <p class="msg">「マージ可」の後の Minor を翌日に回す試みは、4本続けて1回で止まった。</p>
+    <div class="tbl">
+    <table>
+      <caption>表4　PR #39 の結果</caption>
+      <thead><tr><th>項目</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>CI</td><td>1回で成功（2件）</td></tr>
+        <tr><td>AI レビュー</td><td>1回で「マージ可」（$0.7497・67秒）。Critical・Important は0件</td></tr>
+        <tr><td>Minor 3件（Day67 へ）</td><td>無効な倉庫で棚卸を始められないことが業務ルール集に無い／実在庫0の在庫の行を使い回す分岐のテストが無い／<code>StatusText</code> の既定が「中止」</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="src">2件目の Minor は、対照実験で狙っていなかった分岐。Y23（作った行を保存しない）は流したが、「行があるのに新しく作る」誤りは流していない。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>学んだことと、つまずき</h2>
+    <p class="msg">写しを持つなら変える口を1つにする。前日の手順の抜けは、翌朝の健康診断が拾った。</p>
+    <ul>
+      <li><b>写しを持つなら、変える口を1つにする。</b>写しだけを直す道があると履歴とずれる。完了条件のテストは、写しを履歴から計算し直した値と比べる。</li>
+      <li><b>棚卸の「帳簿の数」は開始の時の写真。</b>数えている間に帳簿が動くと差が意味を失うので、確定の前に開始の時の数と今の数を比べる。</li>
+      <li><b>同時の操作は、どこで止まるかを1つずつ決める。</b>開始は一意索引、確定と数え直しは版数。明細だけを直した時にも版数を上げないと、すれ違う（Y17）。</li>
+      <li><b>行を移した日に、前の穴が塞がる。</b>Day64 の C8 は、今日の移動で Y20 として検出された。</li>
+    </ul>
+    <div class="tbl">
+    <table>
+      <caption>表5　つまずき</caption>
+      <thead><tr><th>症状</th><th>原因</th><th>対策</th></tr></thead>
+      <tbody>
+        <tr><td>最初のテストがファイルのロック（CS2012）で失敗</td><td>9時の健康診断が同じ時刻にビルドとテストを流していた</td><td><code>Get-ScheduledTask</code> の状態で終わるのを待ってやり直した（Git Bash に <code>iconv</code> が無く、PowerShell で書き直した）</td></tr>
+        <tr><td>健康診断で「未適用のマイグレーション」</td><td>Day65 で手順の5（開発用 DB に当てる）を抜かした</td><td>未適用が Day65・Day66 の分だけと確かめて <code>dotnet ef database update</code></td></tr>
+        <tr><td><code>MigrationTests</code> が失敗</td><td>DB の表の一覧を固定している</td><td>4つの表を足した</td></tr>
+        <tr><td>新しいファイルの改行が LF</td><td>書く道具が LF で書く</td><td>CRLF に直した</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">06</span>成果物と次回</h2>
+    <p class="msg">Day67 は出荷と在庫の連動。棚卸を実施中の倉庫からは出荷できなくする（決定1の続き）。</p>
+    <h3>sales-core（タグ day66）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/docs/decisions/2026-12-08.md">docs/decisions/2026-12-08.md</a>（新規。本人の決定4件）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/src/SalesCore.Domain/Stock.cs">src/SalesCore.Domain/Stock.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/src/SalesCore.Domain/Stocktake.cs">src/SalesCore.Domain/Stocktake.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/src/SalesCore.Application/InventoryUseCases.cs">src/SalesCore.Application/InventoryUseCases.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/src/SalesCore.Application/InventoryContracts.cs">src/SalesCore.Application/InventoryContracts.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/src/SalesCore.Infrastructure/Persistence/Migrations/20261208001458_AddStocksAndStocktakes.cs">src/SalesCore.Infrastructure/Persistence/Migrations/20261208001458_AddStocksAndStocktakes.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/docs/migrations/2026-12-08-AddStocksAndStocktakes.sql">docs/migrations/2026-12-08-AddStocksAndStocktakes.sql</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/src/SalesCore.Infrastructure/Persistence/SalesCoreDbContext.cs">src/SalesCore.Infrastructure/Persistence/SalesCoreDbContext.cs</a>（棚卸の明細を直すと版数を上げる）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/tests/SalesCore.Domain.Tests/InventoryTests.cs">tests/SalesCore.Domain.Tests/InventoryTests.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/tests/SalesCore.Integration.Tests/InventoryTests.cs">tests/SalesCore.Integration.Tests/InventoryTests.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/tests/SalesCore.Integration.Tests/PermissionTests.cs">tests/SalesCore.Integration.Tests/PermissionTests.cs</a>（「棚卸」の行）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/docs/domain/business-rules.md">docs/domain/business-rules.md</a>（「6. 在庫」）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/docs/domain/er-diagram.md">docs/domain/er-diagram.md</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day66/docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md">docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/pull/39">kiyo015/sales-core#39</a></li>
+    </ul>
+    <h3>Study（タグ day66）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day66/2026-12-08/summary.md">2026-12-08/summary.md</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day66/2026-12-08/summary.html">2026-12-08/summary.html</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day66/study_plan_next_month.md">study_plan_next_month.md</a></li>
+    </ul>
+    <div class="tbl">
+    <table>
+      <caption>表6　次のアクション</caption>
+      <thead><tr><th>誰が</th><th>何を</th><th>いつ</th></tr></thead>
+      <tbody>
+        <tr><td>本人</td><td>作業の前に答える：段階3までに出荷を指示したまま確定していない数を、引当として数えるか。足りない時に画面に何を出すか</td><td>Day67</td></tr>
+        <tr><td>Claude</td><td>出荷の指示で引当、確定で出庫、取消で戻す。同時の指示で使える数を超えない。実施中の棚卸の倉庫から出荷させない。PR #39 の Minor 3件</td><td>Day67</td></tr>
+        <tr><td>本人</td><td>開発用の購買の利用者を置くなら、パスワードを user-secrets に入れる</td><td>Day71 まで</td></tr>
+        <tr><td>本人</td><td>sales-core のプラグインを dev-guard 1.4.1 に入れ直す（済んでいれば不要）</td><td>早めに</td></tr>
+        <tr><td>Claude</td><td><code>ApiAuthenticationTests</code> の一時的な失敗を見張る</td><td>毎日</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>Day66 学習記録（2026-12-08）</span><span>記録の正本は summary.md</span>
+  </footer>
+
+</div>
+</body>
+</html>
