@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day70 学習記録（2026-12-14）— 入荷・検収と仕入の計上</title>
+<style>
+:root{
+  --ink:#1a1a1a;
+  --ink-2:#555555;
+  --ink-3:#8e8e8e;
+  --accent:#173f66;
+  --accent-tint:#eef3f8;
+  --hairline:#d9d9d9;
+  --fill-gray:#e7e9ec;
+  --paper:#ffffff;
+}
+html{color-scheme:light}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic",Meiryo,sans-serif;
+  font-size:15px;line-height:1.9;
+  border-top:6px solid var(--accent);
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:760px;margin:0 auto;padding:56px clamp(24px,6vw,48px) 96px}
+
+.doc-header{padding-bottom:28px;border-bottom:1px solid var(--ink)}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin:0 0 20px}
+h1{font-size:27px;line-height:1.5;letter-spacing:.02em;margin:0 0 12px;font-feature-settings:"palt" 1}
+.lead{font-size:14px;color:var(--ink-2);margin:0 0 24px;max-width:38em}
+.doc-meta{font-size:12px;color:var(--ink-3);display:flex;gap:24px;flex-wrap:wrap}
+
+.page>section{border-top:1px solid var(--hairline);padding-top:44px;margin-top:64px}
+.page>section:first-of-type{border-top:0;padding-top:0;margin-top:56px}
+h2{font-size:19px;letter-spacing:.03em;margin:0;font-feature-settings:"palt" 1}
+h2 .no{color:var(--accent);margin-right:14px;font-variant-numeric:tabular-nums}
+.msg{font-size:16px;font-weight:600;line-height:1.8;margin:18px 0 24px;max-width:36em}
+h3{font-size:15px;margin:36px 0 8px}
+p{margin:0 0 16px;max-width:42em}
+
+ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:41em}
+li{margin-bottom:6px}
+ul{list-style:none;padding-left:1.2em}
+ul li::before{content:"–";float:left;margin-left:-1.2em;color:var(--ink-3)}
+
+.summary{list-style:none;margin:24px 0 0;padding:0;counter-reset:s;max-width:44em}
+.summary li{counter-increment:s;position:relative;padding-left:2.4em;margin-bottom:14px}
+.summary li::before{
+  content:counter(s,decimal-leading-zero);position:absolute;left:0;top:.4em;
+  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+}
+
+.kpis{display:flex;flex-wrap:wrap;row-gap:24px;margin:32px 0 8px}
+.kpi{padding:2px 32px}
+.kpi:first-child{padding-left:0}
+.kpi+.kpi{border-left:1px solid var(--hairline)}
+.kpi .v{font-size:30px;font-weight:700;color:var(--accent);line-height:1.3;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi .v small{font-size:14px;font-weight:600;margin-left:2px}
+.kpi .l{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:6px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:28px 0 8px;font-size:13px;line-height:1.6}
+caption{text-align:left;font-size:12.5px;font-weight:600;margin-bottom:10px}
+th{font-size:12px;font-weight:600;text-align:left;padding:10px 12px;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:10px 12px;border-bottom:1px solid var(--hairline);vertical-align:top}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.c,td.c{text-align:center}
+td.hit{color:var(--accent);font-weight:700}
+td.miss{color:var(--ink-3)}
+tr.total td{border-top:1px solid var(--ink);border-bottom:2px solid var(--ink);
+  font-weight:600;background:var(--accent-tint)}
+
+.src{font-size:11.5px;color:var(--ink-3);margin:6px 0 0}
+.note{font-size:12.5px;color:var(--ink-2);border-left:2px solid var(--hairline);
+  padding:2px 0 2px 14px;margin:24px 0 16px;max-width:40em}
+.fig-scroll{overflow-x:auto}
+
+.chevrons{display:flex;margin:28px 0 8px;min-width:560px}
+.chev{flex:1;padding:9px 10px 9px 22px;font-size:12px;font-weight:600;line-height:1.5;
+  text-align:center;background:var(--fill-gray);margin-left:4px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.chev:first-child{margin-left:0;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.chev.on{background:var(--accent);color:#fff}
+.chev small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+
+figure{margin:32px 0 8px}
+figcaption{font-size:12.5px;font-weight:600;margin-bottom:14px}
+b,strong{font-weight:700}
+code{font-family:"Consolas","Courier New",monospace;font-size:.92em}
+pre{font-family:"Consolas","Courier New",monospace;font-size:11.5px;line-height:1.6;margin:16px 0;
+  padding:4px 0 4px 14px;border-left:2px solid var(--hairline);overflow-x:auto;white-space:pre}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--hairline);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--accent)}
+
+.doc-footer{margin-top:88px;padding-top:20px;border-top:1px solid var(--hairline);
+  font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  @page{size:A4;margin:16mm}
+  body{border-top-width:4px}
+  .page{max-width:none;padding:0}
+  .page>section{margin-top:48px;padding-top:32px}
+  table,.kpis,.chevrons{break-inside:avoid}
+  a{text-decoration:none}
+}
+.roadmap{min-width:560px;margin:28px 0 8px}
+.rm-row{display:grid;grid-template-columns:120px repeat(6,1fr);align-items:center}
+.rm-row.rm-head{border-bottom:1px solid var(--ink)}
+.rm-h{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:0 0 8px;letter-spacing:.04em}
+.rm-row:not(.rm-head){border-bottom:1px solid var(--hairline);padding:12px 0}
+.rm-lane{font-size:12px;font-weight:600;padding-right:12px;line-height:1.5}
+.rm-bar{font-size:11px;font-weight:600;line-height:1.4;padding:4px 10px;background:var(--fill-gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-bar.on{background:var(--accent);color:#fff}
+.rm-ms{font-size:11.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.matrix{display:grid;grid-template-columns:var(--mx-label,140px) repeat(var(--mx-cols,2),1fr);gap:18px 20px;margin:28px 0 8px;min-width:560px}
+.mx-h{font-size:11.5px;font-weight:600;color:var(--ink-2);text-align:center;align-self:end;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.mx-label{background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;font-size:12px;font-weight:700;line-height:1.5;padding:12px 10px}
+.mx-label small{font-size:10px;font-weight:600;opacity:.7;letter-spacing:.08em}
+.mx-label.alt{background:var(--fill-gray);color:var(--ink)}
+.mx-cell{font-size:12px;line-height:1.75}
+.page li a{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-header">
+    <p class="eyebrow">学習記録 ／ Day70 ／ 基幹システム開発 段階4の7日目</p>
+    <h1>入荷・検収で仕入を立てて入庫し、取消は赤黒にした。仕入の額は AI レビューの指摘で累計差分に直した</h1>
+    <p class="lead">発注 → 入荷 → 検収 → 仕入と入庫を API で通し、完了条件の手計算の表と一致させた。ただし仕入の額を明細ごとに丸めていて、業務ルール集の「累計差分」に反していた。手計算の表と対照実験40通りでは見つからず、AI レビューが見つけた。</p>
+    <div class="doc-meta"><span>2026-12-14</span><span>対象: sales-core（Domain・DB・API・テスト・文書）、Study（計画シート）</span><span>段階4 / Day70</span></div>
+  </header>
+
+  <section>
+    <h2>サマリー</h2>
+    <ol class="summary">
+      <li><b>購買が API で入荷・検収・仕入の取消をできる。</b>仕入日は検収日、不合格と取り消した仕入の数は発注の残りに戻す、取消は取り消した日の赤伝。本人の決定は9件。</li>
+      <li><b>テストは998件（+33）。対照実験42通りで38通りを最初から検出した。</b>通った2通り（税率を今日で引く・入荷の仕入に赤伝も数える）は、テストを足して検出した。</li>
+      <li><b>AI レビューで2回直した。</b>1回目の Critical は仕入の額の丸め方（累計差分）、2回目の Important は本人に聞かずに決めた既定（発注の状態が戻る）。3回目で「マージ可」（$1.1043・82秒）。CI は3回とも成功。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="no">01</span>本人の決定9件</h2>
+    <p class="msg">購買は販売の形を写す。数が確定した日に計上し、戻す数は発注の残りに戻して、同じ発注で入荷し直せるようにする。</p>
+    <div class="tbl">
+    <table>
+      <caption>表1　聞いたこと（docs/decisions/2026-12-14.md）</caption>
+      <thead><tr><th>いつ</th><th>論点</th><th>決定</th></tr></thead>
+      <tbody>
+        <tr><td>作業の前</td><td>仕入日</td><td><b>検収日</b>。入荷した日には仕入も在庫も動かない</td></tr>
+        <tr><td>作業の前</td><td>検収で不合格の数</td><td><b>発注の残りに戻す</b></td></tr>
+        <tr><td>作業の前</td><td>仕入の消費税を丸める単位</td><td><b>仕入先の請求書ごと・税率ごと</b>（仕入は税抜、明細に税率。丸めは Day72）</td></tr>
+        <tr><td>作業の前</td><td>仕入の取消の役割</td><td><b>購買と管理者</b></td></tr>
+        <tr><td>設計の途中</td><td>棚卸中の止め</td><td><b>検収だけ止める</b>（2026-12-08 の「入荷」を読み替え）</td></tr>
+        <tr><td>設計の途中</td><td>仕入の取消と発注</td><td><b>取り消した数を発注の残りに戻す</b></td></tr>
+        <tr><td>設計の途中</td><td>入荷日と検収日</td><td><b>どちらも入力。今日まで</b></td></tr>
+        <tr><td>設計の途中</td><td>赤伝の日付</td><td><b>取り消した日</b></td></tr>
+        <tr><td>レビューの後</td><td>累計が0に戻った発注の状態</td><td><b>累計から決め直す</b>（発注済に戻り取り消せる。購買の発注だけの例外）</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>入荷・検収と仕入</h2>
+    <p class="msg">在庫が動くのは検収と取消だけ。検収は全行を確かめてから変え、取消は元の仕入を書き換えずに赤伝で打ち消す。</p>
+    <div class="fig-scroll"><div class="chevrons">
+      <div class="chev">発注<small>PO-</small></div>
+      <div class="chev">入荷<small>GR-　在庫は動かない</small></div>
+      <div class="chev on">検収<small>合格の数・棚卸中は止める</small></div>
+      <div class="chev on">仕入と入庫<small>PU-　検収日</small></div>
+      <div class="chev">取消<small>赤伝・今日・残りに戻す</small></div>
+    </div></div>
+    <div class="tbl">
+    <table>
+      <caption>表2　層ごとの中身</caption>
+      <thead><tr><th>層</th><th>中身</th></tr></thead>
+      <tbody>
+        <tr><td>Domain</td><td>検収は入荷の全行に合格の数（0〜入荷数・小数3桁）を1度ずつ。1行でも誤ればどの行も変えない。全部不合格なら仕入なし。赤伝と取り消し済みは取り消せない。実在庫が足りなければ取り消せない</td></tr>
+        <tr><td>DB</td><td><code>AddGoodsReceiptsAndPurchaseRecords</code>（4つの表、<code>ck_goods_receipt_lines_quantity</code>、赤伝の元は一意）と <code>AddPurchasedQuantityToPurchaseOrderLines</code>（レビュー対応）。どちらも開発用 DB に適用</td></tr>
+        <tr><td>API</td><td>入荷・入荷の一覧と照会・検収・仕入の照会と取消の6本。権限 <code>ReceiveGoods</code>・<code>CancelPurchase</code>（購買と管理者）</td></tr>
+        <tr><td>共通化</td><td>棚卸の読み込みを <code>SalesOrderUseCases.StocktakesAsync</code> にまとめ、出荷の確定・検収・仕入の取消で同じ判定に</td></tr>
+        <tr><td>PR #43 の Minor</td><td>業務ルール集「9.」、入荷で商品を読み込み超過の 409、一覧の番号を射影で。4（販売の型の検査を呼ぶ）は今のまま、5は記録だけ</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="tbl">
+    <table>
+      <caption>表3　完了条件の手計算の表（ボルト 80円・お茶 33.33円）</caption>
+      <thead><tr><th>検収</th><th>検収日</th><th>ボルト</th><th>お茶</th><th class="num">仕入の額（円）</th></tr></thead>
+      <tbody>
+        <tr><td>1回目</td><td>6/30</td><td>入荷6・合格6 → 480</td><td>入荷6・合格5 → 166.65 → 167</td><td class="num">647</td></tr>
+        <tr><td>2回目</td><td>7/1</td><td>入荷4・合格3 → 240</td><td>入荷1・合格1 → 200 − 167 = 33</td><td class="num">273</td></tr>
+        <tr class="total"><td>合計</td><td></td><td>在庫 2 + 6 + 3 = 11</td><td>在庫 0 + 5 + 1 = 6</td><td class="num">920</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="src">在庫は入出庫の履歴から計算し直した値とも一致した。お茶を 5 と 1 に分けたこの表は、明細ごとに丸めても同じ 33円になる（次の節）。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>テストと対照実験</h2>
+    <p class="msg">42通りのうち38通りを最初から検出し、通った2通りはテストを足して埋めた。ただし実験は、私が意識した決まりからしか誤りを作れない。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">998<small>件</small></div><div class="l">テスト合格（+33）</div></div>
+      <div class="kpi"><div class="v">38<small>/40</small></div><div class="l">最初の実験で検出</div></div>
+      <div class="kpi"><div class="v">2<small>/2</small></div><div class="l">レビュー後の実験で検出</div></div>
+      <div class="kpi"><div class="v">0</div><div class="l">Release ビルドの警告</div></div>
+    </div>
+    <p class="src">テストの内訳: Domain 443・Web 48・アーキテクチャ 23・結合 459・端から端まで 25。RED は Domain 17件・結合 15件が失敗（中身の無い型とユースケース）。</p>
+    <figure>
+      <figcaption>図1　対照実験42通りで落ちたテストの件数（濃紺はレビューの後に足した2通り）</figcaption>
+      <div class="fig-scroll">
+<svg viewBox="0 0 680 966" role="img" aria-label="対照実験42通りで落ちたテストの件数">
+<text x="290" y="16" font-size="11" fill="#8e8e8e">落ちたテストの件数（Domain と結合の合計）</text>
+<line x1="290" y1="24" x2="290" y2="956" stroke="#a8adb5" stroke-width="1"/>
+<text x="0" y="42" font-size="11.5" font-weight="600" fill="#1a1a1a">G1</text>
+<text x="40" y="42" font-size="11.5" fill="#555555">検収済の入荷をもう一度検収できる</text>
+<rect x="290" y="32" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="43" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="64" font-size="11.5" font-weight="600" fill="#1a1a1a">G2</text>
+<text x="40" y="64" font-size="11.5" fill="#555555">検収日に入荷日の前日を許す</text>
+<rect x="290" y="54" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="65" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="86" font-size="11.5" font-weight="600" fill="#1a1a1a">G3</text>
+<text x="40" y="86" font-size="11.5" fill="#555555">検収日に明日を許す</text>
+<rect x="290" y="76" width="28" height="13" fill="#c9ccd1"/>
+<text x="324" y="87" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="108" font-size="11.5" font-weight="600" fill="#1a1a1a">G4</text>
+<text x="40" y="108" font-size="11.5" fill="#555555">検収日の今日を拒む</text>
+<rect x="290" y="98" width="182" height="13" fill="#c9ccd1"/>
+<text x="478" y="109" font-size="11.5" fill="#1a1a1a">13</text>
+<text x="0" y="130" font-size="11.5" font-weight="600" fill="#1a1a1a">G5</text>
+<text x="40" y="130" font-size="11.5" fill="#555555">全行に入れなくてよい</text>
+<rect x="290" y="120" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="131" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="152" font-size="11.5" font-weight="600" fill="#1a1a1a">G6</text>
+<text x="40" y="152" font-size="11.5" fill="#555555">同じ行を2度許す</text>
+<rect x="290" y="142" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="153" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="174" font-size="11.5" font-weight="600" fill="#1a1a1a">G7</text>
+<text x="40" y="174" font-size="11.5" fill="#555555">ほかの入荷の行を許す</text>
+<rect x="290" y="164" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="175" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="196" font-size="11.5" font-weight="600" fill="#1a1a1a">G8</text>
+<text x="40" y="196" font-size="11.5" fill="#555555">入荷数を超える合格を許す</text>
+<rect x="290" y="186" width="28" height="13" fill="#c9ccd1"/>
+<text x="324" y="197" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="218" font-size="11.5" font-weight="600" fill="#1a1a1a">G9</text>
+<text x="40" y="218" font-size="11.5" fill="#555555">負の合格を許す</text>
+<rect x="290" y="208" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="219" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="240" font-size="11.5" font-weight="600" fill="#1a1a1a">G10</text>
+<text x="40" y="240" font-size="11.5" fill="#555555">小数4桁を許す</text>
+<rect x="290" y="230" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="241" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="262" font-size="11.5" font-weight="600" fill="#1a1a1a">G11</text>
+<text x="40" y="262" font-size="11.5" fill="#555555">合格の数を確かめない</text>
+<rect x="290" y="252" width="56" height="13" fill="#c9ccd1"/>
+<text x="352" y="263" font-size="11.5" fill="#1a1a1a">4</text>
+<text x="0" y="284" font-size="11.5" font-weight="600" fill="#1a1a1a">G12</text>
+<text x="40" y="284" font-size="11.5" fill="#555555">不合格を残りに戻さない</text>
+<rect x="290" y="274" width="84" height="13" fill="#c9ccd1"/>
+<text x="380" y="285" font-size="11.5" fill="#1a1a1a">6</text>
+<text x="0" y="306" font-size="11.5" font-weight="600" fill="#1a1a1a">G13</text>
+<text x="40" y="306" font-size="11.5" fill="#555555">合格0の明細も仕入に入れる</text>
+<rect x="290" y="296" width="28" height="13" fill="#c9ccd1"/>
+<text x="324" y="307" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="328" font-size="11.5" font-weight="600" fill="#1a1a1a">G14</text>
+<text x="40" y="328" font-size="11.5" fill="#555555">全部不合格でも仕入を立てる</text>
+<rect x="290" y="318" width="28" height="13" fill="#c9ccd1"/>
+<text x="324" y="329" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="350" font-size="11.5" font-weight="600" fill="#1a1a1a">G15</text>
+<text x="40" y="350" font-size="11.5" fill="#555555">金額を入荷数で計算する</text>
+<rect x="290" y="340" width="28" height="13" fill="#c9ccd1"/>
+<text x="324" y="351" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="372" font-size="11.5" font-weight="600" fill="#1a1a1a">G16</text>
+<text x="40" y="372" font-size="11.5" fill="#555555">仕入日を入荷日にする</text>
+<rect x="290" y="362" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="373" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="394" font-size="11.5" font-weight="600" fill="#1a1a1a">G17</text>
+<text x="40" y="394" font-size="11.5" fill="#555555">赤伝を元の仕入日にする</text>
+<rect x="290" y="384" width="28" height="13" fill="#c9ccd1"/>
+<text x="324" y="395" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="416" font-size="11.5" font-weight="600" fill="#1a1a1a">G18</text>
+<text x="40" y="416" font-size="11.5" fill="#555555">取消で発注に戻さない</text>
+<rect x="290" y="406" width="56" height="13" fill="#c9ccd1"/>
+<text x="352" y="417" font-size="11.5" fill="#1a1a1a">4</text>
+<text x="0" y="438" font-size="11.5" font-weight="600" fill="#1a1a1a">G19</text>
+<text x="40" y="438" font-size="11.5" fill="#555555">取り消し済みの印を付けない</text>
+<rect x="290" y="428" width="42" height="13" fill="#c9ccd1"/>
+<text x="338" y="439" font-size="11.5" fill="#1a1a1a">3</text>
+<text x="0" y="460" font-size="11.5" font-weight="600" fill="#1a1a1a">G20</text>
+<text x="40" y="460" font-size="11.5" fill="#555555">赤伝の取消を許す</text>
+<rect x="290" y="450" width="28" height="13" fill="#c9ccd1"/>
+<text x="324" y="461" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="482" font-size="11.5" font-weight="600" fill="#1a1a1a">G21</text>
+<text x="40" y="482" font-size="11.5" fill="#555555">ほかの倉庫の在庫の行を使う</text>
+<rect x="290" y="472" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="483" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="504" font-size="11.5" font-weight="600" fill="#1a1a1a">G22</text>
+<text x="40" y="504" font-size="11.5" fill="#555555">赤伝の理由も「仕入」にする</text>
+<rect x="290" y="494" width="28" height="13" fill="#c9ccd1"/>
+<text x="324" y="505" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="526" font-size="11.5" font-weight="600" fill="#1a1a1a">O1</text>
+<text x="40" y="526" font-size="11.5" fill="#555555">入荷日に発注日の前日を許す</text>
+<rect x="290" y="516" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="527" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="548" font-size="11.5" font-weight="600" fill="#1a1a1a">O2</text>
+<text x="40" y="548" font-size="11.5" fill="#555555">入荷日に明日を許す</text>
+<rect x="290" y="538" width="28" height="13" fill="#c9ccd1"/>
+<text x="324" y="549" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="570" font-size="11.5" font-weight="600" fill="#1a1a1a">O3</text>
+<text x="40" y="570" font-size="11.5" fill="#555555">全部戻っても発注済にしない</text>
+<rect x="290" y="560" width="56" height="13" fill="#c9ccd1"/>
+<text x="352" y="571" font-size="11.5" fill="#1a1a1a">4</text>
+<text x="0" y="592" font-size="11.5" font-weight="600" fill="#1a1a1a">U1</text>
+<text x="40" y="592" font-size="11.5" fill="#555555">棚卸中も検収できる</text>
+<rect x="290" y="582" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="593" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="614" font-size="11.5" font-weight="600" fill="#1a1a1a">U2</text>
+<text x="40" y="614" font-size="11.5" fill="#555555">取消の棚卸の検査を外す</text>
+<rect x="290" y="604" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="615" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="636" font-size="11.5" font-weight="600" fill="#1a1a1a">U3</text>
+<text x="40" y="636" font-size="11.5" fill="#555555">検収の今日を UTC で決める</text>
+<rect x="290" y="626" width="56" height="13" fill="#c9ccd1"/>
+<text x="352" y="637" font-size="11.5" fill="#1a1a1a">4</text>
+<text x="0" y="658" font-size="11.5" font-weight="600" fill="#1a1a1a">U4</text>
+<text x="40" y="658" font-size="11.5" fill="#555555">入荷の今日を UTC で決める</text>
+<rect x="290" y="648" width="154" height="13" fill="#c9ccd1"/>
+<text x="450" y="659" font-size="11.5" fill="#1a1a1a">11</text>
+<text x="0" y="680" font-size="11.5" font-weight="600" fill="#1a1a1a">U5</text>
+<text x="40" y="680" font-size="11.5" fill="#555555">税率を今日の日付で引く</text>
+<text x="296" y="681" font-size="11.5" font-weight="700" fill="#a33c2e">0　通った → テストを足して 1</text>
+<text x="0" y="702" font-size="11.5" font-weight="600" fill="#1a1a1a">U6</text>
+<text x="40" y="702" font-size="11.5" fill="#555555">新しい在庫の行を保存しない</text>
+<rect x="290" y="692" width="42" height="13" fill="#c9ccd1"/>
+<text x="338" y="703" font-size="11.5" fill="#1a1a1a">3</text>
+<text x="0" y="724" font-size="11.5" font-weight="600" fill="#1a1a1a">U7</text>
+<text x="40" y="724" font-size="11.5" fill="#555555">入荷で商品を読まない</text>
+<rect x="290" y="714" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="725" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="746" font-size="11.5" font-weight="600" fill="#1a1a1a">U8</text>
+<text x="40" y="746" font-size="11.5" fill="#555555">省いた合格の数を0にする</text>
+<rect x="290" y="736" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="747" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="768" font-size="11.5" font-weight="600" fill="#1a1a1a">U9</text>
+<text x="40" y="768" font-size="11.5" fill="#555555">省いた検収日を今日にする</text>
+<rect x="290" y="758" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="769" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="790" font-size="11.5" font-weight="600" fill="#1a1a1a">U10</text>
+<text x="40" y="790" font-size="11.5" fill="#555555">入荷の仕入に赤伝も数える</text>
+<text x="296" y="791" font-size="11.5" font-weight="700" fill="#a33c2e">0　通った → テストを足して 1</text>
+<text x="0" y="812" font-size="11.5" font-weight="600" fill="#1a1a1a">P1</text>
+<text x="40" y="812" font-size="11.5" fill="#555555">経理に入荷を許す</text>
+<rect x="290" y="802" width="28" height="13" fill="#c9ccd1"/>
+<text x="324" y="813" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="834" font-size="11.5" font-weight="600" fill="#1a1a1a">P2</text>
+<text x="40" y="834" font-size="11.5" fill="#555555">取消を参照の権限で通す</text>
+<rect x="290" y="824" width="28" height="13" fill="#c9ccd1"/>
+<text x="324" y="835" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="856" font-size="11.5" font-weight="600" fill="#1a1a1a">P3</text>
+<text x="40" y="856" font-size="11.5" fill="#555555">表で仕入の取消に経理を足す</text>
+<rect x="290" y="846" width="28" height="13" fill="#c9ccd1"/>
+<text x="324" y="857" font-size="11.5" fill="#1a1a1a">2</text>
+<text x="0" y="878" font-size="11.5" font-weight="600" fill="#1a1a1a">I1</text>
+<text x="40" y="878" font-size="11.5" fill="#555555">明細の変更で版数を上げない</text>
+<rect x="290" y="868" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="879" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="900" font-size="11.5" font-weight="600" fill="#1a1a1a">W1</text>
+<text x="40" y="900" font-size="11.5" fill="#555555">「仕入の取消」の表記を外す</text>
+<rect x="290" y="890" width="14" height="13" fill="#c9ccd1"/>
+<text x="310" y="901" font-size="11.5" fill="#1a1a1a">1</text>
+<text x="0" y="922" font-size="11.5" font-weight="600" fill="#1a1a1a">C1</text>
+<text x="40" y="922" font-size="11.5" fill="#555555">金額を明細ごとに丸める（レビュー後）</text>
+<rect x="290" y="912" width="56" height="13" fill="#173f66"/>
+<text x="352" y="923" font-size="11.5" fill="#1a1a1a">4</text>
+<text x="0" y="944" font-size="11.5" font-weight="600" fill="#1a1a1a">C2</text>
+<text x="40" y="944" font-size="11.5" fill="#555555">赤伝を元の仕入の負にする（レビュー後）</text>
+<rect x="290" y="934" width="56" height="13" fill="#173f66"/>
+<text x="352" y="945" font-size="11.5" fill="#1a1a1a">4</text>
+</svg>
+      </div>
+    </figure>
+    <p class="src">U5：テストの税率はどの日も同じだった。税率を 7/1 から 12% に改定し、6/30 と 7/1 の検収を比べるテストを足した。U10：取消の後に入荷を照会すると仕入が2件見つかり 500 になる穴。取消の後に読み直す確認を足した。I1：Day69 の申し送り。別の明細を同時に入荷すると、<code>TouchRoots</code> を外した時に落ちる。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>AI レビュー</h2>
+    <p class="msg">1回目は文書にあった決まりの抜け、2回目は文書に無い私の既定を見つけた。どちらも、私の手計算と実験では見えなかった。</p>
+    <figure>
+      <figcaption>図2　33.33円 × 1個を3回検収した時の仕入の額</figcaption>
+      <div class="fig-scroll">
+<svg viewBox="0 0 680 160" role="img" aria-label="33.33円を1個ずつ3回検収した時の仕入の額">
+<text x="0" y="44" font-size="12" font-weight="600" fill="#1a1a1a">明細ごとに丸める（直す前）</text>
+<rect x="220" y="30" width="116.8" height="20" fill="#c9ccd1"/>
+<text x="271.4" y="44" font-size="11" fill="#1a1a1a">33</text>
+<rect x="338.8" y="30" width="116.8" height="20" fill="#c9ccd1"/>
+<text x="390.2" y="44" font-size="11" fill="#1a1a1a">33</text>
+<rect x="457.6" y="30" width="116.8" height="20" fill="#c9ccd1"/>
+<text x="509.0" y="44" font-size="11" fill="#1a1a1a">33</text>
+<text x="584.4" y="44" font-size="12" font-weight="700" fill="#a33c2e">99円</text>
+<text x="0" y="100" font-size="12" font-weight="600" fill="#1a1a1a">累計差分（業務ルール集「1.」）</text>
+<rect x="220" y="86" width="116.8" height="20" fill="#173f66"/>
+<text x="271.4" y="100" font-size="11" fill="#ffffff">33</text>
+<rect x="338.8" y="86" width="120.4" height="20" fill="#173f66"/>
+<text x="392.0" y="100" font-size="11" fill="#ffffff">34</text>
+<rect x="461.20000000000005" y="86" width="116.8" height="20" fill="#173f66"/>
+<text x="512.6" y="100" font-size="11" fill="#ffffff">33</text>
+<text x="588.0" y="100" font-size="12" font-weight="700" fill="#173f66">100円</text>
+<line x1="580.0" y1="20" x2="580.0" y2="140" stroke="#a8adb5" stroke-dasharray="3 3"/>
+<text x="460.0" y="150" font-size="11" fill="#8e8e8e">一括なら 99.99 → 100円</text>
+</svg>
+      </div>
+    </figure>
+    <p class="src">業務ルール集「1. 金額と数量」（2026-09-30）：分納・返品の金額は累計差分。「分割入荷と仕入の返品も同じ規則」と購買まで書いてあり、計画シートの Day70 の節にも「累計差分」とあった。</p>
+    <div class="tbl">
+    <table>
+      <caption>表4　レビューの指摘と直し方</caption>
+      <thead><tr><th>回</th><th>指摘</th><th>直し方</th></tr></thead>
+      <tbody>
+        <tr><td>1回目 Critical</td><td>仕入の額を検収ごとに「単価 × 合格の数」で丸めている。業務ルール集「1.」の累計差分に反し、自分で書いた「5.」とも矛盾</td><td>1個ずつ3回のテストで RED（33・33・33）。発注明細に仕入の累計 <code>purchased_quantity</code> を持ち、累計 × 単価を丸めた額の差に（33・34・33）。赤伝も累計差分（元の仕入と1円違うことがある。全部取り消せば0）。マイグレーションを足し、検査制約を 0 ≤ 仕入の累計 ≤ 入荷の累計 ≤ 数量 に分け直した</td></tr>
+        <tr><td>2回目 Important</td><td>累計が0に戻った発注が発注済に戻り取り消せる。2026-12-11 の決定（入荷が1件も無い時だけ）と「逆戻りしない」に食い違う。本人に聞いていない</td><td>本人に聞き「累計から決め直す」に。決定の記録に9件目を足し、取消の条件を「入荷の累計が0の時」と言い直し、購買の発注だけの例外と書いた。Minor 5件もその場で直した</td></tr>
+        <tr><td>3回目</td><td colspan="2">3回目で「マージ可」（$1.1043・82秒）。CI は3回とも成功。</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="src">1回目 $0.9970・63秒、2回目 $1.0505・66秒（どちらも「修正後マージ可」）。翌日に回した Minor 6件：入荷の一覧の N+1 のコメント、テストの <code>_ = nut;</code>、仕入明細の符号の検査制約、全部不合格の行の税率も引く（任意）、検収で棚卸の検査が日付の検査より先（明日の検収日が 409 になる）、開発用 DB の直す前の仕入。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>学んだことと、つまずき</h2>
+    <p class="msg">決まっていることほど読み返さない。手計算の表は、誤った実装でも同じ答えになる数を選ぶと証拠にならない。</p>
+    <ul>
+      <li><b>決まりは文書にあっても、意識から抜けると実装で落ちる。</b>朝の質問はまだ決まっていないことに向け、決まっている累計差分は読み返す範囲に入らなかった。作る前に業務ルール集の該当の節を読み返す。</li>
+      <li><b>手計算の表は「丸め方が違えば額も変わる数」を選ぶ。</b>お茶 5 + 1 は、どちらの丸め方でも 200円になった。業務ルール集の例（1個ずつ3回）がまさにその数だった。</li>
+      <li><b>対照実験は、自分が意識した決まりの中でしか誤りを作れない。</b>正しいと思い込んでいた形は誤りの候補に入らない。文書と突き合わせるレビューが、意識の外を拾う。</li>
+      <li><b>私が決めた既定は、文書に決定として残らないと、あとで食い違いになる。</b>報告に書くだけでは足りない。その場で聞くか、食い違う文書を直す。</li>
+      <li><b>1つの誤りが2つの検査制約に反すると、DB はどちらか一方の名前しか返さない。</b>1つの誤りが1つの制約に当たるよう分ける。</li>
+    </ul>
+    <div class="tbl">
+    <table>
+      <caption>表5　つまずき</caption>
+      <thead><tr><th>症状</th><th>原因</th><th>対策</th></tr></thead>
+      <tbody>
+        <tr><td>制約を分け直した後も、古い制約の名前で落ちた</td><td>テスト用 DB に直す前のマイグレーションが当たったまま。fixture は当たっているものを流し直さない</td><td>使い捨てのテストで fixture の接続から <code>IMigrator</code> で1つ戻して当て直した（DB 名が <code>_test</code> で終わることを確かめ、接続文字列は見ない）</td></tr>
+        <tr><td>同時の取消のテストが、期待した例外と違う例外で落ちた</td><td>版数より先に一意インデックス（赤伝の元は1つ）が止めた</td><td>制約の名前を確かめる形にした</td></tr>
+        <tr><td><code>TaxRate ??</code> がコンパイルエラー</td><td><code>TaxRate</code> は構造体</td><td><code>TryGetValue</code></td></tr>
+        <tr><td>実験の完了の通知がすぐに来た</td><td>台本を <code>&amp;</code> 付きで始めた</td><td>結果のファイルを見張り、30分で切れた後は終わりだけ知らせる待ちに置き直した</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">06</span>成果物と次回</h2>
+    <p class="msg">Day71 は発注・入荷・検収の画面。作る前に、購買にも効く販売の決まりを業務ルール集から洗い出す。</p>
+    <h3>sales-core（タグ day70）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/docs/decisions/2026-12-14.md">docs/decisions/2026-12-14.md</a>（新規。本人の決定9件）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/src/SalesCore.Domain/GoodsReceipt.cs">src/SalesCore.Domain/GoodsReceipt.cs</a>（新規。入荷・検収・仕入・赤伝）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/src/SalesCore.Domain/PurchaseOrder.cs">src/SalesCore.Domain/PurchaseOrder.cs</a>（入荷日、残りに戻す、仕入の累計と累計差分）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/src/SalesCore.Domain/Stock.cs">src/SalesCore.Domain/Stock.cs</a>（入出庫の理由「仕入」「仕入の取消」）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/src/SalesCore.Application/PurchaseOrderUseCases.cs">src/SalesCore.Application/PurchaseOrderUseCases.cs</a>（入荷・検収・仕入の照会と取消）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/src/SalesCore.Application/PurchaseOrderContracts.cs">src/SalesCore.Application/PurchaseOrderContracts.cs</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/src/SalesCore.Application/SalesOrderUseCases.cs">src/SalesCore.Application/SalesOrderUseCases.cs</a>（棚卸の読み込みを共通に）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/src/SalesCore.Application/Permissions.cs">src/SalesCore.Application/Permissions.cs</a>（<code>ReceiveGoods</code>・<code>CancelPurchase</code>）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/src/SalesCore.Api/Program.cs">src/SalesCore.Api/Program.cs</a>（6本の経路）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/src/SalesCore.Infrastructure/Persistence/Configurations.cs">src/SalesCore.Infrastructure/Persistence/Configurations.cs</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/src/SalesCore.Infrastructure/Persistence/Migrations/20261214012539_AddGoodsReceiptsAndPurchaseRecords.cs">src/SalesCore.Infrastructure/Persistence/Migrations/20261214012539_AddGoodsReceiptsAndPurchaseRecords.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/src/SalesCore.Infrastructure/Persistence/Migrations/20261214071802_AddPurchasedQuantityToPurchaseOrderLines.cs">src/SalesCore.Infrastructure/Persistence/Migrations/20261214071802_AddPurchasedQuantityToPurchaseOrderLines.cs</a>（新規。レビュー対応）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/docs/migrations/2026-12-14-AddGoodsReceiptsAndPurchaseRecords.sql">docs/migrations/2026-12-14-AddGoodsReceiptsAndPurchaseRecords.sql</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/docs/migrations/2026-12-14-AddPurchasedQuantityToPurchaseOrderLines.sql">docs/migrations/2026-12-14-AddPurchasedQuantityToPurchaseOrderLines.sql</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/tests/SalesCore.Domain.Tests/GoodsReceiptTests.cs">tests/SalesCore.Domain.Tests/GoodsReceiptTests.cs</a>（新規。18件）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/tests/SalesCore.Integration.Tests/GoodsReceiptApiTests.cs">tests/SalesCore.Integration.Tests/GoodsReceiptApiTests.cs</a>（新規。完了条件の手計算の表）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/tests/SalesCore.Integration.Tests/PurchaseOrderApiTests.cs">tests/SalesCore.Integration.Tests/PurchaseOrderApiTests.cs</a>（入荷の API、仕入の累計の検査制約）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/tests/SalesCore.Integration.Tests/PermissionTests.cs">tests/SalesCore.Integration.Tests/PermissionTests.cs</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/tests/SalesCore.Integration.Tests/ApiPermissionMatrixTests.cs">tests/SalesCore.Integration.Tests/ApiPermissionMatrixTests.cs</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/docs/domain/business-rules.md">docs/domain/business-rules.md</a>（「入荷・検収と仕入」、役割の表、「6.」の棚卸、「9.」）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/docs/domain/er-diagram.md">docs/domain/er-diagram.md</a></li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day70/docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md">docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md</a>（決定9件、完了の確かめ方）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/pull/44">kiyo015/sales-core#44</a>（マージした PR）</li>
+    </ul>
+    <h3>Study（タグ day70）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day70/2026-12-14/summary.md">2026-12-14/summary.md</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day70/2026-12-14/summary.html">2026-12-14/summary.html</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day70/study_plan_next_month.md">study_plan_next_month.md</a></li>
+    </ul>
+    <div class="tbl">
+    <table>
+      <caption>表6　次のアクション</caption>
+      <thead><tr><th>誰が</th><th>何を</th><th>いつ</th></tr></thead>
+      <tbody>
+        <tr><td>Claude</td><td>発注の一覧・登録・詳細と、入荷・検収の画面（購買）。在庫の一覧に増えた数が出る</td><td>Day71</td></tr>
+        <tr><td>Claude</td><td>PR #44 の Minor 6件。入出庫の履歴に仕入の番号を出す</td><td>Day71</td></tr>
+        <tr><td>Claude</td><td>作る前に業務ルール集「1. 金額と数量」など、購買にも効く決まりを読み返す</td><td>Day71 の最初</td></tr>
+        <tr><td>本人</td><td>開発用の購買の利用者を置くなら、パスワードを user-secrets に入れる</td><td>Day71 で相談</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>Day70 学習記録（2026-12-14）</span><span>記録の正本は summary.md</span>
+  </footer>
+
+</div>
+</body>
+</html>
