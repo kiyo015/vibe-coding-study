@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day73 学習記録（2026-12-17）— 支払と買掛金</title>
+<style>
+:root{
+  --ink:#1a1a1a;
+  --ink-2:#555555;
+  --ink-3:#8e8e8e;
+  --accent:#173f66;
+  --accent-tint:#eef3f8;
+  --hairline:#d9d9d9;
+  --fill-gray:#e7e9ec;
+  --paper:#ffffff;
+}
+html{color-scheme:light}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic",Meiryo,sans-serif;
+  font-size:15px;line-height:1.9;
+  border-top:6px solid var(--accent);
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:760px;margin:0 auto;padding:56px clamp(24px,6vw,48px) 96px}
+
+.doc-header{padding-bottom:28px;border-bottom:1px solid var(--ink)}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin:0 0 20px}
+h1{font-size:27px;line-height:1.5;letter-spacing:.02em;margin:0 0 12px;font-feature-settings:"palt" 1}
+.lead{font-size:14px;color:var(--ink-2);margin:0 0 24px;max-width:38em}
+.doc-meta{font-size:12px;color:var(--ink-3);display:flex;gap:24px;flex-wrap:wrap}
+
+.page>section{border-top:1px solid var(--hairline);padding-top:44px;margin-top:64px}
+.page>section:first-of-type{border-top:0;padding-top:0;margin-top:56px}
+h2{font-size:19px;letter-spacing:.03em;margin:0;font-feature-settings:"palt" 1}
+h2 .no{color:var(--accent);margin-right:14px;font-variant-numeric:tabular-nums}
+.msg{font-size:16px;font-weight:600;line-height:1.8;margin:18px 0 24px;max-width:36em}
+h3{font-size:15px;margin:36px 0 8px}
+p{margin:0 0 16px;max-width:42em}
+
+ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:41em}
+li{margin-bottom:6px}
+ul{list-style:none;padding-left:1.2em}
+ul li::before{content:"–";float:left;margin-left:-1.2em;color:var(--ink-3)}
+
+.summary{list-style:none;margin:24px 0 0;padding:0;counter-reset:s;max-width:44em}
+.summary li{counter-increment:s;position:relative;padding-left:2.4em;margin-bottom:14px}
+.summary li::before{
+  content:counter(s,decimal-leading-zero);position:absolute;left:0;top:.4em;
+  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+}
+
+.kpis{display:flex;flex-wrap:wrap;row-gap:24px;margin:32px 0 8px}
+.kpi{padding:2px 32px}
+.kpi:first-child{padding-left:0}
+.kpi+.kpi{border-left:1px solid var(--hairline)}
+.kpi .v{font-size:30px;font-weight:700;color:var(--accent);line-height:1.3;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi .v small{font-size:14px;font-weight:600;margin-left:2px}
+.kpi .l{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:6px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:28px 0 8px;font-size:13px;line-height:1.6}
+caption{text-align:left;font-size:12.5px;font-weight:600;margin-bottom:10px}
+th{font-size:12px;font-weight:600;text-align:left;padding:10px 12px;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:10px 12px;border-bottom:1px solid var(--hairline);vertical-align:top}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.c,td.c{text-align:center}
+td.hit{color:var(--accent);font-weight:700}
+td.miss{color:var(--ink-3)}
+tr.total td{border-top:1px solid var(--ink);border-bottom:2px solid var(--ink);
+  font-weight:600;background:var(--accent-tint)}
+
+.src{font-size:11.5px;color:var(--ink-3);margin:6px 0 0}
+.note{font-size:12.5px;color:var(--ink-2);border-left:2px solid var(--hairline);
+  padding:2px 0 2px 14px;margin:24px 0 16px;max-width:40em}
+.fig-scroll{overflow-x:auto}
+
+.chevrons{display:flex;margin:28px 0 8px;min-width:560px}
+.chev{flex:1;padding:9px 10px 9px 22px;font-size:12px;font-weight:600;line-height:1.5;
+  text-align:center;background:var(--fill-gray);margin-left:4px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.chev:first-child{margin-left:0;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.chev.on{background:var(--accent);color:#fff}
+.chev small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+
+figure{margin:32px 0 8px}
+figcaption{font-size:12.5px;font-weight:600;margin-bottom:14px}
+b,strong{font-weight:700}
+code{font-family:"Consolas","Courier New",monospace;font-size:.92em}
+pre{font-family:"Consolas","Courier New",monospace;font-size:11.5px;line-height:1.6;margin:16px 0;
+  padding:4px 0 4px 14px;border-left:2px solid var(--hairline);overflow-x:auto;white-space:pre}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--hairline);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--accent)}
+
+.doc-footer{margin-top:88px;padding-top:20px;border-top:1px solid var(--hairline);
+  font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  @page{size:A4;margin:16mm}
+  body{border-top-width:4px}
+  .page{max-width:none;padding:0}
+  .page>section{margin-top:48px;padding-top:32px}
+  table,.kpis,.chevrons{break-inside:avoid}
+  a{text-decoration:none}
+}
+.roadmap{min-width:560px;margin:28px 0 8px}
+.rm-row{display:grid;grid-template-columns:120px repeat(6,1fr);align-items:center}
+.rm-row.rm-head{border-bottom:1px solid var(--ink)}
+.rm-h{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:0 0 8px;letter-spacing:.04em}
+.rm-row:not(.rm-head){border-bottom:1px solid var(--hairline);padding:12px 0}
+.rm-lane{font-size:12px;font-weight:600;padding-right:12px;line-height:1.5}
+.rm-bar{font-size:11px;font-weight:600;line-height:1.4;padding:4px 10px;background:var(--fill-gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-bar.on{background:var(--accent);color:#fff}
+.rm-ms{font-size:11.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.matrix{display:grid;grid-template-columns:var(--mx-label,140px) repeat(var(--mx-cols,2),1fr);gap:18px 20px;margin:28px 0 8px;min-width:560px}
+.mx-h{font-size:11.5px;font-weight:600;color:var(--ink-2);text-align:center;align-self:end;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.mx-label{background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;font-size:12px;font-weight:700;line-height:1.5;padding:12px 10px}
+.mx-label small{font-size:10px;font-weight:600;opacity:.7;letter-spacing:.08em}
+.mx-label.alt{background:var(--fill-gray);color:var(--ink)}
+.mx-cell{font-size:12px;line-height:1.75}
+.page li a{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-header">
+    <p class="eyebrow">学習記録 ／ Day73 ／ 基幹システム開発 段階4の10日目</p>
+    <h1>支払は照合済の請求書にだけ、負の請求書を先に古い順で充たる。AI レビューは2回目からマージ可</h1>
+    <p class="lead">経理が仕入先・支払日・支払額を入れて支払を登録すると、照合済の請求書に自動で充てる。取消は赤黒。未払の合計が0円以下の時の扱いは、AI レビューを受けて本人に聞いて決めた。</p>
+    <div class="doc-meta"><span>2026-12-17</span><span>対象: sales-core（Domain・DB・API・画面・テスト・CI・文書）、Study（計画シート）</span><span>段階4 / Day73</span></div>
+  </header>
+
+  <section>
+    <h2>サマリー</h2>
+    <ol class="summary">
+      <li><b>支払の登録・取消を API と画面まで作った。</b>本人の決定は9件（作業の前に8件、AI レビューを受けて1件）。PR #46 の Minor 3件と CI の <code>--blame-hang</code> も入れた。</li>
+      <li><b>テストは1,109件（+43）。対照実験41通りをすべて検出した。</b>通った U5（画面に出す充てる順で負を先にしない）は、負の請求書のある結合テストを足して検出した。</li>
+      <li><b>AI レビュー1回目の Important（未払の合計が0円以下の出口）は本人の決定で閉じ、2回目・3回目はマージ可。</b>2回目の CI で Day71 からの画面の不具合が1回出たので直した。Minor 7件は Day74 へ。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="no">01</span>本人の決定9件</h2>
+    <p class="msg">充て方・上限・取消は入金と同じ形にそろえ、0円以下の出口は販売側の返品と同じく「次まで残す」にした。</p>
+    <div class="tbl">
+    <table>
+      <caption>表1　決定（sales-core の docs/decisions/2026-12-17.md）</caption>
+      <thead><tr><th>論点</th><th>決定</th></tr></thead>
+      <tbody>
+        <tr><td>充て方</td><td>照合済の請求書に締め日の古い順で自動。一部だけの支払もできる</td></tr>
+        <tr><td>上限</td><td>照合済で未払の額の合計まで。超えれば拒む（前払は持たない）</td></tr>
+        <tr><td>負の請求書</td><td>締め日に関わらず先に全額差し引く</td></tr>
+        <tr><td>支払日と取消</td><td>今日まで。取消は赤黒で1回、取り消した日。経理と管理者。支払の方法は記録しない</td></tr>
+        <tr><td>請求書の状態</td><td>「支払済」を足さず、未払の額で表す</td></tr>
+        <tr><td>支払期限</td><td>登録の時に支払条件から決めて持ち、画面に出すだけ。既存の請求書はマイグレーションで入れる</td></tr>
+        <tr><td>締め日の順</td><td>止めない</td></tr>
+        <tr><td>今日の範囲</td><td>API・画面・PR #46 の Minor 3件・CI の <code>--blame-hang</code></td></tr>
+        <tr><td>未払の合計が0円以下（レビュー後）</td><td>清算の仕組みは作らず、次の請求書まで残す</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>支払の流れと作ったもの</h2>
+    <p class="msg">充て方は Domain の1か所に置き、DB の検査制約が請求書の側で二重に止める。</p>
+    <div class="fig-scroll"><div class="chevrons">
+      <div class="chev">経理が登録<small>仕入先・支払日・額</small></div>
+      <div class="chev on">照合済を集める<small>未払がある請求書</small></div>
+      <div class="chev on">負を先に差し引く<small>全額</small></div>
+      <div class="chev on">古い順に充てる<small>締め日・登録の順</small></div>
+      <div class="chev">取消は赤黒<small>未払に戻る</small></div>
+    </div></div>
+    <div class="tbl">
+    <table>
+      <caption>表2　作ったもの</caption>
+      <thead><tr><th>場所</th><th>中身</th></tr></thead>
+      <tbody>
+        <tr><td>表</td><td><code>payments</code>（<code>PY-000001</code>）・<code>payment_allocations</code>、<code>supplier_invoices.paid_amount</code>・<code>due_date</code>。検査制約 <code>ck_supplier_invoices_paid</code>（照合済だけ・同じ符号・請求額まで）と <code>ck_payments_amount</code>。取消は1度（<code>IX_payments_reverses_id</code>）</td></tr>
+        <tr><td>マイグレーション</td><td><code>AddPayments</code>。SQL を読んでから適用（データを消す操作・CASCADE・型の変更なし）。既存の請求書の支払期限は SQL で入れ、Domain の計算と全組み合わせで一致を確かめた（一時のテスト）</td></tr>
+        <tr><td>Domain</td><td><code>Payment</code>（登録・充て方・取消。ほかの仕入先・照合済でない請求書を拒む二重の守り）。締め日の計算を <code>PaymentTerms</code> へ</td></tr>
+        <tr><td>API</td><td><code>/payments</code> の登録・一覧・詳細・取消（操作は経理と管理者、参照は全員）</td></tr>
+        <tr><td>画面</td><td>一覧・登録（仕入先を選ぶと充てる順に未払の請求書）・詳細（取消）。仕入先の請求書に支払期限と未払。メニューに「支払」</td></tr>
+        <tr><td>CI</td><td><code>--blame-hang --blame-hang-timeout 5m</code>。止まったテストを結果に残す</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="tbl">
+    <table>
+      <caption>表3　PR #46 の Minor 3件</caption>
+      <thead><tr><th>#</th><th>指摘</th><th>対応</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>コメントが別のテストの上に残っている</td><td>元のテストの上に戻した</td></tr>
+        <tr><td>2</td><td>重なり（409）を入力の検査（400）より先に確かめる</td><td>入力の検査を先に。テストを足した</td></tr>
+        <tr><td>3</td><td>締め日の計算が得意先と仕入先に2つ</td><td><code>PaymentTerms</code> にまとめた</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>完了条件の数</h2>
+    <p class="msg">Day72 の請求書（952円・−37円）に 7/31 締めの 440円を足し、上限の境界と取消の打ち消しを手で追える数にした。</p>
+    <div class="tbl">
+    <table>
+      <caption>表4　支払と割当</caption>
+      <thead><tr><th>請求書</th><th class="num">支払（円）</th><th>割当</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>952 と −37</td><td class="num">915</td><td>−37 を全額、952 を全額</td><td>両方払い終わる</td></tr>
+        <tr><td>952 と −37</td><td class="num">916</td><td>―</td><td>409（未払の合計は 915円）</td></tr>
+        <tr><td>952 と 440</td><td class="num">1,000</td><td>952 に 952、440 に 48</td><td>440 の未払は 392円</td></tr>
+        <tr><td>952 と −37</td><td class="num">500</td><td>−37 を全額、952 に 537</td><td>8/20 に取り消すと −500円の打ち消し。請求書は 952円と −37円の未払に戻る</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="src">952円と −37円は Day72 の 6/30 締めと、6/29 の仕入を 7/1 に取り消した 7/31 締め。仕入先は月末締め翌月末払いなので、支払期限は 7/31 と 8/31。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>テストと対照実験</h2>
+    <p class="msg">通った U5 は、画面に出す充てる順が Domain と別のコードで、負の請求書の無いテストでは見分けられなかった。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">1,109<small>件</small></div><div class="l">テスト合格（+43）</div></div>
+      <div class="kpi"><div class="v">44<small>件</small></div><div class="l">RED（結合 40・Web 4）</div></div>
+      <div class="kpi"><div class="v">40<small>/41</small></div><div class="l">最初の実験で検出</div></div>
+      <div class="kpi"><div class="v">0</div><div class="l">Release ビルドの警告</div></div>
+    </div>
+    <p class="src">テストの内訳: Domain 487・Web 48・アーキテクチャ 23・結合 526・端から端まで 25。</p>
+    <figure>
+      <figcaption>図1　対照実験41通りの群ごとの検出数</figcaption>
+      <div class="fig-scroll">
+<svg viewBox="0 0 680 174" role="img" aria-label="対照実験41通りの群ごとの検出数">
+<text x="130" y="16" font-size="11" fill="#8e8e8e">検出した数（灰は最初から、濃紺はテストを足して検出）</text>
+<text x="0" y="44" font-size="12" font-weight="600" fill="#1a1a1a">Y Domain</text>
+<rect x="130" y="30" width="432" height="20" fill="#c9ccd1"/>
+<text x="570" y="44" font-size="12" font-weight="700" fill="#1a1a1a">18/18</text>
+<text x="0" y="80" font-size="12" font-weight="600" fill="#1a1a1a">U ユースケース</text>
+<rect x="130" y="66" width="264" height="20" fill="#c9ccd1"/>
+<rect x="394" y="66" width="24" height="20" fill="#173f66"/>
+<text x="426" y="80" font-size="12" font-weight="700" fill="#1a1a1a">12/12</text>
+<text x="0" y="116" font-size="12" font-weight="600" fill="#1a1a1a">P 画面</text>
+<rect x="130" y="102" width="240" height="20" fill="#c9ccd1"/>
+<text x="378" y="116" font-size="12" font-weight="700" fill="#1a1a1a">10/10</text>
+<text x="0" y="152" font-size="12" font-weight="600" fill="#1a1a1a">N メニュー</text>
+<rect x="130" y="138" width="24" height="20" fill="#c9ccd1"/>
+<text x="162" y="152" font-size="12" font-weight="700" fill="#1a1a1a">1/1</text>
+</svg>
+      </div>
+    </figure>
+    <p class="src">U5 は、負の請求書のある結合テストで、ユースケースの一覧が −37円、952円の順になることを確かめて検出した。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>CI と AI レビュー</h2>
+    <p class="msg">コメントだけの変更で、Day71 からの画面の不具合が CI に1回だけ出た。</p>
+    <div class="tbl">
+    <table>
+      <caption>表5　PR #47 の CI とレビュー</caption>
+      <thead><tr><th>回</th><th>CI</th><th>AI レビュー</th><th>指摘と対応</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>成功</td><td>修正後マージ可（$1.0861・74秒）</td><td>Important: 未払の合計が0円以下の仕入先を清算できない → 本人の決定「次の請求書まで残す」を記録</td></tr>
+        <tr><td>2</td><td>失敗</td><td>マージ可（$1.0686・64秒）</td><td>CI: 発注の詳細の画面が読み直しの <code>await</code> の間の描画で <code>KeyNotFoundException</code> → 読み終えてから値を入れ替える</td></tr>
+        <tr><td>3</td><td>成功</td><td>マージ可（$1.0791・65秒）</td><td>Critical・Important なし</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="tbl">
+    <table>
+      <caption>表6　Day74 に回す Minor 7件（3回分の重なりをまとめた）</caption>
+      <thead><tr><th>#</th><th>指摘</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>同じ請求書が2回渡ると二重に充てる。Id の重なりも Domain で止める</td></tr>
+        <tr><td>2</td><td>支払期限を入れる SQL がセッションのタイムゾーンに依存。確かめたテストも残していない</td></tr>
+        <tr><td>3</td><td><code>due_date</code> の既定値（<code>-infinity</code>）が残る</td></tr>
+        <tr><td>4</td><td>API が不一致・取消の請求書にも未払の額を返す</td></tr>
+        <tr><td>5</td><td>「同じ締め日なら登録の順」は効く場面が無い。コメントを添える</td></tr>
+        <tr><td>6</td><td>設計書の「決まり」の表の支払の行が、実装（請求書の側の検査制約）と食い違う</td></tr>
+        <tr><td>7</td><td>支払日に下限が無い。Day74 の月次締めで本人に聞く</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">06</span>学んだことと、つまずき</h2>
+    <p class="msg">上限で拒む決まりは、0円以下の時の出口を別に決めないと、何もできない状態が残る。</p>
+    <ul>
+      <li><b>画面に出す順と、Domain の充てる順は別のコードになる。</b>片方だけ直すと、画面の説明と実際の割当が食い違う（U5）。</li>
+      <li><b>決まりどうしの組み合わせで出口が無くなる。</b>前払なし・1円以上・上限は未払の合計、の3つで、合計0円以下の仕入先は何もできない。</li>
+      <li><b>Blazor は読み込みの <code>await</code> の間にも描画する。</b>読み終えてからまとめて入れ替えると、どの瞬間も揃った状態になる。</li>
+      <li><b><code>--blame-hang</code> は、止まらない限り何も残さない。</b>次に止まった時のための備え。</li>
+    </ul>
+    <div class="tbl">
+    <table>
+      <caption>表7　つまずき</caption>
+      <thead><tr><th>症状</th><th>原因</th><th>対策</th></tr></thead>
+      <tbody>
+        <tr><td>CS0542 でビルドが通らない</td><td><code>@inject</code> の名前が画面のクラス名 <code>Payments</code> と同じ</td><td>注入の名前を <code>UseCases</code> に</td></tr>
+        <tr><td>業務ルール集の置き換えが0件</td><td><code>crlf.py</code> は LF に揃えてから探すのに、<code>\r\n</code> で書いた</td><td><code>\n</code> で書き直した（先に済んだ追記はやり直さない）</td></tr>
+        <tr><td>関係の無い画面のテストが CI で落ちた</td><td>Day71 からの読み直しの途中の描画</td><td>読み終えてから入れ替える。5回流して合格</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">07</span>成果物と次回</h2>
+    <p class="msg">Day74 は買掛金の残高と月次締め、2週目の振り返り。作業の前に月次締めと支払日の下限を聞く。</p>
+    <h3>sales-core（タグ day73）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/docs/decisions/2026-12-17.md">docs/decisions/2026-12-17.md</a>（新規。本人の決定9件）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/src/SalesCore.Domain/Payment.cs">src/SalesCore.Domain/Payment.cs</a>（新規。登録・充て方・取消）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/src/SalesCore.Domain/SupplierInvoice.cs">src/SalesCore.Domain/SupplierInvoice.cs</a>（支払期限・支払った額・未払）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/src/SalesCore.Domain/PaymentTerms.cs">src/SalesCore.Domain/PaymentTerms.cs</a>（締め日の計算をまとめた。Minor 3）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/src/SalesCore.Application/PaymentUseCases.cs">src/SalesCore.Application/PaymentUseCases.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/src/SalesCore.Application/PaymentContracts.cs">src/SalesCore.Application/PaymentContracts.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/src/SalesCore.Application/SupplierInvoiceUseCases.cs">src/SalesCore.Application/SupplierInvoiceUseCases.cs</a>（Minor 2、支払期限と未払）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/src/SalesCore.Api/Program.cs">src/SalesCore.Api/Program.cs</a>（<code>/payments</code>）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/src/SalesCore.Web/Components/Pages/Purchasing/Payments.razor">src/SalesCore.Web/Components/Pages/Purchasing/Payments.razor</a>（新規。一覧）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/src/SalesCore.Web/Components/Pages/Purchasing/NewPayment.razor">src/SalesCore.Web/Components/Pages/Purchasing/NewPayment.razor</a>（新規。登録）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/src/SalesCore.Web/Components/Pages/Purchasing/PaymentDetail.razor">src/SalesCore.Web/Components/Pages/Purchasing/PaymentDetail.razor</a>（新規。詳細と取消）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/src/SalesCore.Web/Components/Pages/Purchasing/PurchaseOrderDetail.razor">src/SalesCore.Web/Components/Pages/Purchasing/PurchaseOrderDetail.razor</a>（読み直しの途中の描画で落ちる不具合）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/src/SalesCore.Infrastructure/Persistence/Migrations/20261217020659_AddPayments.cs">src/SalesCore.Infrastructure/Persistence/Migrations/20261217020659_AddPayments.cs</a>（新規。既存の請求書の支払期限を入れる SQL）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/docs/migrations/2026-12-17-AddPayments.sql">docs/migrations/2026-12-17-AddPayments.sql</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/tests/SalesCore.Domain.Tests/PaymentTests.cs">tests/SalesCore.Domain.Tests/PaymentTests.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/tests/SalesCore.Integration.Tests/PaymentApiTests.cs">tests/SalesCore.Integration.Tests/PaymentApiTests.cs</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/tests/SalesCore.Integration.Tests/PaymentPageTests.cs">tests/SalesCore.Integration.Tests/PaymentPageTests.cs</a>（新規。完了条件）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/.github/workflows/ci.yml">.github/workflows/ci.yml</a>（<code>--blame-hang</code>）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/docs/domain/business-rules.md">docs/domain/business-rules.md</a>（「5.」の「支払」）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/docs/domain/er-diagram.md">docs/domain/er-diagram.md</a>（支払の表）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day73/docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md">docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md</a>（決定、完了の確かめ方）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/pull/47">kiyo015/sales-core#47</a>（マージした PR）</li>
+    </ul>
+    <h3>Study（タグ day73）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day73/2026-12-17/summary.md">2026-12-17/summary.md</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day73/2026-12-17/summary.html">2026-12-17/summary.html</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day73/study_plan_next_month.md">study_plan_next_month.md</a></li>
+    </ul>
+    <div class="tbl">
+    <table>
+      <caption>表8　次のアクション</caption>
+      <thead><tr><th>誰が</th><th>何を</th><th>いつ</th></tr></thead>
+      <tbody>
+        <tr><td>本人</td><td>買掛金も月次締めで確定するか、締めた月の日付の仕入・支払・入出庫を止めるか、支払日の下限を決める</td><td>Day74 の最初</td></tr>
+        <tr><td>Claude</td><td>仕入先ごと・月ごとの買掛金の残高と、履歴からの再計算</td><td>Day74</td></tr>
+        <tr><td>Claude</td><td>PR #47 の Minor 7件、2週目の振り返り</td><td>Day74</td></tr>
+        <tr><td>本人</td><td>開発用 DB に購買の利用者を置くかを相談</td><td>Day75</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>Day73 学習記録（2026-12-17）</span><span>記録の正本は summary.md</span>
+  </footer>
+
+</div>
+</body>
+</html>
