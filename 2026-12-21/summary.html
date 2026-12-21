@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day75 学習記録（2026-12-21）— 段階4の端から端までのテスト</title>
+<style>
+:root{
+  --ink:#1a1a1a;
+  --ink-2:#555555;
+  --ink-3:#8e8e8e;
+  --accent:#173f66;
+  --accent-tint:#eef3f8;
+  --hairline:#d9d9d9;
+  --fill-gray:#e7e9ec;
+  --paper:#ffffff;
+}
+html{color-scheme:light}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic",Meiryo,sans-serif;
+  font-size:15px;line-height:1.9;
+  border-top:6px solid var(--accent);
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:760px;margin:0 auto;padding:56px clamp(24px,6vw,48px) 96px}
+
+.doc-header{padding-bottom:28px;border-bottom:1px solid var(--ink)}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin:0 0 20px}
+h1{font-size:27px;line-height:1.5;letter-spacing:.02em;margin:0 0 12px;font-feature-settings:"palt" 1}
+.lead{font-size:14px;color:var(--ink-2);margin:0 0 24px;max-width:38em}
+.doc-meta{font-size:12px;color:var(--ink-3);display:flex;gap:24px;flex-wrap:wrap}
+
+.page>section{border-top:1px solid var(--hairline);padding-top:44px;margin-top:64px}
+.page>section:first-of-type{border-top:0;padding-top:0;margin-top:56px}
+h2{font-size:19px;letter-spacing:.03em;margin:0;font-feature-settings:"palt" 1}
+h2 .no{color:var(--accent);margin-right:14px;font-variant-numeric:tabular-nums}
+.msg{font-size:16px;font-weight:600;line-height:1.8;margin:18px 0 24px;max-width:36em}
+h3{font-size:15px;margin:36px 0 8px}
+p{margin:0 0 16px;max-width:42em}
+
+ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:41em}
+li{margin-bottom:6px}
+ul{list-style:none;padding-left:1.2em}
+ul li::before{content:"–";float:left;margin-left:-1.2em;color:var(--ink-3)}
+
+.summary{list-style:none;margin:24px 0 0;padding:0;counter-reset:s;max-width:44em}
+.summary li{counter-increment:s;position:relative;padding-left:2.4em;margin-bottom:14px}
+.summary li::before{
+  content:counter(s,decimal-leading-zero);position:absolute;left:0;top:.4em;
+  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+}
+
+.kpis{display:flex;flex-wrap:wrap;row-gap:24px;margin:32px 0 8px}
+.kpi{padding:2px 32px}
+.kpi:first-child{padding-left:0}
+.kpi+.kpi{border-left:1px solid var(--hairline)}
+.kpi .v{font-size:30px;font-weight:700;color:var(--accent);line-height:1.3;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi .v small{font-size:14px;font-weight:600;margin-left:2px}
+.kpi .l{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:6px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:28px 0 8px;font-size:13px;line-height:1.6}
+caption{text-align:left;font-size:12.5px;font-weight:600;margin-bottom:10px}
+th{font-size:12px;font-weight:600;text-align:left;padding:10px 12px;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:10px 12px;border-bottom:1px solid var(--hairline);vertical-align:top}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.c,td.c{text-align:center}
+td.hit{color:var(--accent);font-weight:700}
+td.miss{color:var(--ink-3)}
+tr.total td{border-top:1px solid var(--ink);border-bottom:2px solid var(--ink);
+  font-weight:600;background:var(--accent-tint)}
+
+.src{font-size:11.5px;color:var(--ink-3);margin:6px 0 0}
+.note{font-size:12.5px;color:var(--ink-2);border-left:2px solid var(--hairline);
+  padding:2px 0 2px 14px;margin:24px 0 16px;max-width:40em}
+.fig-scroll{overflow-x:auto}
+
+.chevrons{display:flex;margin:28px 0 8px;min-width:560px}
+.chev{flex:1;padding:9px 10px 9px 22px;font-size:12px;font-weight:600;line-height:1.5;
+  text-align:center;background:var(--fill-gray);margin-left:4px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.chev:first-child{margin-left:0;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.chev.on{background:var(--accent);color:#fff}
+.chev small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+
+figure{margin:32px 0 8px}
+figcaption{font-size:12.5px;font-weight:600;margin-bottom:14px}
+b,strong{font-weight:700}
+code{font-family:"Consolas","Courier New",monospace;font-size:.92em}
+pre{font-family:"Consolas","Courier New",monospace;font-size:11.5px;line-height:1.6;margin:16px 0;
+  padding:4px 0 4px 14px;border-left:2px solid var(--hairline);overflow-x:auto;white-space:pre}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--hairline);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--accent)}
+
+.doc-footer{margin-top:88px;padding-top:20px;border-top:1px solid var(--hairline);
+  font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  @page{size:A4;margin:16mm}
+  body{border-top-width:4px}
+  .page{max-width:none;padding:0}
+  .page>section{margin-top:48px;padding-top:32px}
+  table,.kpis,.chevrons{break-inside:avoid}
+  a{text-decoration:none}
+}
+.roadmap{min-width:560px;margin:28px 0 8px}
+.rm-row{display:grid;grid-template-columns:120px repeat(6,1fr);align-items:center}
+.rm-row.rm-head{border-bottom:1px solid var(--ink)}
+.rm-h{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:0 0 8px;letter-spacing:.04em}
+.rm-row:not(.rm-head){border-bottom:1px solid var(--hairline);padding:12px 0}
+.rm-lane{font-size:12px;font-weight:600;padding-right:12px;line-height:1.5}
+.rm-bar{font-size:11px;font-weight:600;line-height:1.4;padding:4px 10px;background:var(--fill-gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-bar.on{background:var(--accent);color:#fff}
+.rm-ms{font-size:11.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.matrix{display:grid;grid-template-columns:var(--mx-label,140px) repeat(var(--mx-cols,2),1fr);gap:18px 20px;margin:28px 0 8px;min-width:560px}
+.mx-h{font-size:11.5px;font-weight:600;color:var(--ink-2);text-align:center;align-self:end;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.mx-label{background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;font-size:12px;font-weight:700;line-height:1.5;padding:12px 10px}
+.mx-label small{font-size:10px;font-weight:600;opacity:.7;letter-spacing:.08em}
+.mx-label.alt{background:var(--fill-gray);color:var(--ink)}
+.mx-cell{font-size:12px;line-height:1.75}
+.page li a{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-header">
+    <p class="eyebrow">学習記録 ／ Day75 ／ 基幹システム開発 段階4の12日目</p>
+    <h1>受注から買掛金の残高までを本物のブラウザで1本通し、照合し直しを DB でも止める</h1>
+    <p class="lead">在庫が足りない受注は出荷できず、発注・検収で出荷できるようになり、照合・支払・3か月の月次締めで買掛金が 952 → 415 → 0円になる。結合テストと同じ数が画面に出ることを確かめた。</p>
+    <div class="doc-meta"><span>2026-12-21</span><span>対象: sales-core（E2E・DB・Domain・文書）、Study（計画シート）</span><span>段階4 / Day75</span></div>
+  </header>
+
+  <section>
+    <h2>サマリー</h2>
+    <ol class="summary">
+      <li><b>段階4の端から端までのテストが通った。</b>営業・購買・経理の操作を1本につなぎ、数と金額は結合テストと同じ。本人の決定は4件。</li>
+      <li><b>締めた月の請求書が照合済に変わる UPDATE を、DB のトリガーで止めた。</b>PR #48 の Minor 4件をすべて直した。</li>
+      <li><b>テストは1,133件（+3）。対照実験12通りは全部を最初から検出。</b>CI は1回目で成功、AI レビューは1回目でマージ可。Minor 3件は Day76 へ。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="no">01</span>本人の決定4件</h2>
+    <p class="msg">照合し直しの止め方とテストの範囲を、作業の前に聞いた。</p>
+    <div class="tbl">
+    <table>
+      <caption>表1　決定（sales-core の docs/decisions/2026-12-21.md、10:15）</caption>
+      <thead><tr><th>論点</th><th>決定</th></tr></thead>
+      <tbody>
+        <tr><td>購買の利用者</td><td>開発用 DB には置かない。購買の画面は管理者で触る。必要なら Day79 で考える</td></tr>
+        <tr><td>照合し直し</td><td>照合済に変わる UPDATE を、締め日が締めた月なら DB のトリガーで止める。払った額の UPDATE は止めない</td></tr>
+        <tr><td>E2E の範囲</td><td>結合テストと同じ3か月の数を、2026年1月〜3月の日付で</td></tr>
+        <tr><td>今日の範囲</td><td>PR #48 の Minor 4件と、段階4の端から端までのテスト</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>端から端までのテストの流れ</h2>
+    <p class="msg">在庫が足りない受注は出荷できず、検収で在庫が増えてから出荷できる。3つの役割の操作が1本につながった。</p>
+    <div class="fig-scroll"><div class="chevrons">
+      <div class="chev">営業の受注<small>110箱、在庫100</small></div>
+      <div class="chev on">購買の発注・検収<small>833円＋34円</small></div>
+      <div class="chev">出荷<small>110箱</small></div>
+      <div class="chev on">経理の照合・支払<small>952円</small></div>
+      <div class="chev">月次締め<small>1月〜3月</small></div>
+    </div></div>
+    <div class="tbl">
+    <table>
+      <caption>表2　操作と画面で確かめたこと</caption>
+      <thead><tr><th>日付</th><th>操作</th><th>確かめたこと</th></tr></thead>
+      <tbody>
+        <tr><td>1/5</td><td>110箱を受注し、出荷を指示する</td><td>指示できず、商品と「指示 110、使える数 100」が理由に出る</td></tr>
+        <tr><td>1/5</td><td>発注する（ボルト10箱・お茶5本）</td><td>単価に仕入単価 80.00・33.33 が入る</td></tr>
+        <tr><td>1/28・1/29</td><td>2回の入荷・検収</td><td>仕入 833円と34円（累計差分）</td></tr>
+        <tr><td>1/29</td><td>出荷する</td><td>出荷済</td></tr>
+        <tr><td>1/31</td><td>請求を締め、仕入先の請求書を照合する</td><td>売上の請求 12,705円、照合済 952円</td></tr>
+        <tr><td>2/1</td><td>1月を締め、仕入を取り消す</td><td>買掛金 952円、赤伝 ▲34円</td></tr>
+        <tr><td>3/10</td><td>2/28 締めの請求書を照合し、500円を払い、2月を締める</td><td>照合済 ▲37円、買掛金 415円</td></tr>
+        <tr><td>4/1</td><td>415円を払い、3月を締める</td><td>買掛金 0円、推移の画面に3行</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="tbl">
+    <table>
+      <caption>表3　買掛金の残高（円）。結合テスト（2030年6月〜8月）と同じ</caption>
+      <thead><tr><th>月</th><th class="num">期首</th><th class="num">仕入</th><th class="num">消費税</th><th class="num">支払</th><th class="num">期末</th></tr></thead>
+      <tbody>
+        <tr><td>2026年1月</td><td class="num">0</td><td class="num">867</td><td class="num">85</td><td class="num">0</td><td class="num">952</td></tr>
+        <tr><td>2026年2月</td><td class="num">952</td><td class="num">▲34</td><td class="num">▲3</td><td class="num">500</td><td class="num">415</td></tr>
+        <tr class="total"><td>2026年3月</td><td class="num">415</td><td class="num">0</td><td class="num">0</td><td class="num">415</td><td class="num">0</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <figure>
+      <figcaption>図1　買掛金の期末の推移</figcaption>
+      <div class="fig-scroll">
+<svg viewBox="0 0 680 106" role="img" aria-label="買掛金の期末の推移">
+<text x="0" y="24" font-size="12" font-weight="600" fill="#1a1a1a">2026年1月</text>
+<rect x="80" y="10" width="476" height="20" fill="#173f66"/>
+<text x="564" y="24" font-size="12" font-weight="700" fill="#1a1a1a">952円</text>
+<text x="0" y="56" font-size="12" font-weight="600" fill="#1a1a1a">2026年2月</text>
+<rect x="80" y="42" width="208" height="20" fill="#173f66"/>
+<text x="296" y="56" font-size="12" font-weight="700" fill="#1a1a1a">415円</text>
+<text x="0" y="88" font-size="12" font-weight="600" fill="#1a1a1a">2026年3月</text>
+<text x="88" y="88" font-size="12" font-weight="700" fill="#1a1a1a">0円</text>
+</svg>
+      </div>
+    </figure>
+    <p class="note">月次締めは DB に1つで、締めた月は戻らない。Day60 のテストが2025年12月まで締めるので、段階4のテストはその後に流す。同じクラスに置き、書いた順に流す <code>DeclarationOrderer</code> を足した。段階4のテストは単独でも通る。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>PR #48 の Minor 4件</h2>
+    <p class="msg">照合し直しは行の UPDATE なので、照合済に変わる時だけ動くトリガーを足した。</p>
+    <div class="tbl">
+    <table>
+      <caption>表4　指摘と対応</caption>
+      <thead><tr><th>#</th><th>指摘</th><th>対応</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>業務ルール集「4.」の月次締めが売上・入金だけ</td><td>「5. 購買」への参照を足した</td></tr>
+        <tr><td>2</td><td><code>firstTransactionDate</code> の説明が古い</td><td>売上・入金・仕入・支払に直した</td></tr>
+        <tr><td>3</td><td><code>Close</code> の購買の引数を省ける</td><td>必須にした</td></tr>
+        <tr><td>4</td><td>照合し直しに DB の止めが効かない</td><td>マイグレーション <code>GuardMatchingInClosedMonths</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+<pre style="font-size:12px;line-height:1.6;overflow-x:auto;margin:24px 0 8px">CREATE TRIGGER tr_supplier_invoices_matched_closed_month
+BEFORE UPDATE OF status ON supplier_invoices FOR EACH ROW
+WHEN (NEW.status = 'Matched' AND OLD.status &lt;&gt; 'Matched')
+EXECUTE FUNCTION reject_closed_month('closing_date');</pre>
+    <p class="src">SQL を書き出して読み、消す操作・CASCADE・型の変更・データの INSERT が無いことを確かめた。テスト用 DB と開発用 DB に適用した。</p>
+    <ul>
+      <li>止める側: 締めた月の請求書を照合済に UPDATE すると <code>ck_closed_month</code> で止まる。マイグレーションの前に失敗を見た。</li>
+      <li>止めない側: 締めた月の不一致の請求書は取り消せる。これが無いと、状態の UPDATE を全部止めるトリガーに気付けない。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>テストと対照実験</h2>
+    <p class="msg">12通りとも最初から検出。ただし E2E の9通りは同じ1本が落ち、どこで止まったかは読みにくい。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v">1,133<small>件</small></div><div class="l">テスト合格（+3）</div></div>
+      <div class="kpi"><div class="v">12<small>/12</small></div><div class="l">対照実験で検出</div></div>
+      <div class="kpi"><div class="v">0</div><div class="l">Release ビルドの警告</div></div>
+    </div>
+    <p class="src">テストの内訳: Domain 492・Web 48・アーキテクチャ 23・結合 544・端から端まで 26。</p>
+    <figure>
+      <figcaption>図2　テストの件数（件）</figcaption>
+      <div class="fig-scroll">
+<svg viewBox="0 0 680 138" role="img" aria-label="テストの件数">
+<text x="0" y="24" font-size="12" font-weight="600" fill="#1a1a1a">Day72</text>
+<rect x="60" y="10" width="211" height="20" fill="#c9ccd1"/>
+<text x="279" y="24" font-size="12" font-weight="700" fill="#1a1a1a">1,066</text>
+<text x="0" y="56" font-size="12" font-weight="600" fill="#1a1a1a">Day73</text>
+<rect x="60" y="42" width="349" height="20" fill="#c9ccd1"/>
+<text x="417" y="56" font-size="12" font-weight="700" fill="#1a1a1a">1,109</text>
+<text x="0" y="88" font-size="12" font-weight="600" fill="#1a1a1a">Day74</text>
+<rect x="60" y="74" width="416" height="20" fill="#c9ccd1"/>
+<text x="484" y="88" font-size="12" font-weight="700" fill="#1a1a1a">1,130</text>
+<text x="0" y="120" font-size="12" font-weight="600" fill="#1a1a1a">Day75</text>
+<rect x="60" y="106" width="426" height="20" fill="#173f66"/>
+<text x="494" y="120" font-size="12" font-weight="700" fill="#1a1a1a">1,133</text>
+</svg>
+      </div>
+    </figure>
+    <div class="tbl">
+    <table>
+      <caption>表5　対照実験12通り</caption>
+      <thead><tr><th>群</th><th>誤り</th><th>落ちたテスト</th></tr></thead>
+      <tbody>
+        <tr><td style="white-space:nowrap">結合</td><td>T1 トリガーが無い</td><td>照合済に変わる UPDATE を止める</td></tr>
+        <tr><td style="white-space:nowrap">結合</td><td>T2 状態の UPDATE を全部止める</td><td>不一致の請求書は取り消せる</td></tr>
+        <tr><td style="white-space:nowrap">E2E</td><td>E1 在庫不足でも指示できる、E2 仕入単価を入れない、E3 検収で入庫しない、E4 赤伝を元の仕入日に、E5 仕入の取消のボタンを出さない、E6 8% の行を送らない、E7 支払日を今日に、E8 月の詳細の税を出さない、E9 推移の期末に期首</td><td>段階4のテスト</td></tr>
+        <tr><td style="white-space:nowrap">E2E</td><td>E10 段階4のテストを先に流す</td><td>段階3のテスト</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>CI と AI レビュー</h2>
+    <p class="msg">1回目でマージ可。残る Minor 3件は、今日足したテストの順の仕組みとコメントだけ。</p>
+    <div class="tbl">
+    <table>
+      <caption>表6　PR #49 の AI レビュー1回目（マージ可、$0.6277・47秒）の Minor 3件。Day76 に回す</caption>
+      <thead><tr><th>#</th><th>指摘</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>DeclarationOrderer</code> がメソッドの並び（<code>MetadataToken</code>）に頼る。<code>[Order(n)]</code> のような属性にすると壊れにくい</td></tr>
+        <tr><td>2</td><td>段階3のテストが落ちると段階4も落ちる。「段階3が締め終わっていない」と出すと読みやすい</td></tr>
+        <tr><td>3</td><td>マイグレーションのコメントが <code>//</code> と <code>/// &lt;inheritdoc /&gt;</code> の間に挟まる</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">CI は1回目で2つとも成功した。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">06</span>学んだことと、つまずき</h2>
+    <p class="msg">止める仕組みは、止める側と止めない側のテストを対で書いて初めて線引きが確かめられる。</p>
+    <ul>
+      <li><b>端から端までのテストには RED が無い。</b>作ってある画面を通すだけなので、誤りを入れて落ちることで確かめた。</li>
+      <li><b>止める仕組みのテストは対で書く。</b>止める側だけでは、全部を止める誤りが通る（T2）。</li>
+      <li><b>DB を共有する E2E は、テストの順も仕様になる。</b>逆の順で落ちることも実験で確かめた（E10）。</li>
+      <li><b>トリガーの <code>WHEN</code> で、止める変化だけを選べる。</b>決定2の線引きをそのまま SQL に書けた。</li>
+      <li><b>作業の前に聞いたので、私の既定は AI レビューに止められなかった。</b>2週目の振り返りの「既定を置いた時点で聞く」が効いた。</li>
+    </ul>
+    <div class="tbl">
+    <table>
+      <caption>表7　つまずき</caption>
+      <thead><tr><th>症状</th><th>原因</th><th>対策</th></tr></thead>
+      <tbody>
+        <tr><td>単価の期待値が合わない</td><td>画面は "80.00"（小数2桁）</td><td>期待値を "80.00" に</td></tr>
+        <tr><td>実験のスクリプトが構文エラー</td><td>T2 の行の引用符</td><td>その行を書き直した</td></tr>
+        <tr><td>状態を enum で比べた</td><td><code>SupplierInvoiceView.Status</code> は文字列</td><td>"Unmatched" で比べた</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">07</span>成果物と次回</h2>
+    <p class="msg">Day76 は段階4の操作の権限を、API と画面の両方で4つの役割ごとに確かめる。</p>
+    <h3>sales-core（タグ day75）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day75/docs/decisions/2026-12-21.md">docs/decisions/2026-12-21.md</a>（新規。本人の決定4件）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day75/tests/SalesCore.E2E.Tests/SalesToClosingE2ETests.cs">tests/SalesCore.E2E.Tests/SalesToClosingE2ETests.cs</a>（段階4の端から端までのテスト、<code>DeclarationOrderer</code>）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day75/src/SalesCore.Infrastructure/Persistence/Migrations/20261221011924_GuardMatchingInClosedMonths.cs">src/SalesCore.Infrastructure/Persistence/Migrations/20261221011924_GuardMatchingInClosedMonths.cs</a>（新規。照合済に変わる UPDATE のトリガー）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day75/docs/migrations/2026-12-21-GuardMatchingInClosedMonths.sql">docs/migrations/2026-12-21-GuardMatchingInClosedMonths.sql</a>（新規）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day75/tests/SalesCore.Integration.Tests/PayableClosingTests.cs">tests/SalesCore.Integration.Tests/PayableClosingTests.cs</a>（止める側と止めない側の2件）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day75/src/SalesCore.Domain/MonthlyClosing.cs">src/SalesCore.Domain/MonthlyClosing.cs</a>（Minor 2・3）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day75/tests/SalesCore.Domain.Tests/MonthlyClosingTests.cs">tests/SalesCore.Domain.Tests/MonthlyClosingTests.cs</a>（必須の引数）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day75/docs/domain/business-rules.md">docs/domain/business-rules.md</a>（「4.」から「5.」への参照、照合済に変わる UPDATE）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day75/docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md">docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md</a>（完了の確かめ方、経路、決定）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/pull/49">kiyo015/sales-core#49</a>（マージした PR）</li>
+    </ul>
+    <h3>Study（タグ day75）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day75/2026-12-21/summary.md">2026-12-21/summary.md</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day75/2026-12-21/summary.html">2026-12-21/summary.html</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day75/study_plan_next_month.md">study_plan_next_month.md</a></li>
+    </ul>
+    <div class="tbl">
+    <table>
+      <caption>表8　次のアクション</caption>
+      <thead><tr><th>誰が</th><th>何を</th><th>いつ</th></tr></thead>
+      <tbody>
+        <tr><td>Claude</td><td>段階4の操作の権限を、API と画面で4つの役割ごとに（対照実験つき）</td><td>Day76</td></tr>
+        <tr><td>Claude</td><td>PR #49 の Minor 3件（テストの順の属性、失敗の読みやすさ、コメント）</td><td>Day76</td></tr>
+        <tr><td>Claude</td><td>記号を含むコードの履歴を本物のサーバーで開く経路</td><td>Day76</td></tr>
+        <tr><td>Claude</td><td>画面のテストの <code>Click()</code> の置き換え、デッドロックと同時の操作の 409</td><td>Day77</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>Day75 学習記録（2026-12-21）</span><span>記録の正本は summary.md</span>
+  </footer>
+
+</div>
+</body>
+</html>
