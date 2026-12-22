@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day76 学習記録（2026-12-22）— 画面と API での権限の実効性テスト（段階4）</title>
+<style>
+:root{
+  --ink:#1a1a1a;
+  --ink-2:#555555;
+  --ink-3:#8e8e8e;
+  --accent:#173f66;
+  --accent-tint:#eef3f8;
+  --hairline:#d9d9d9;
+  --fill-gray:#e7e9ec;
+  --paper:#ffffff;
+}
+html{color-scheme:light}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic",Meiryo,sans-serif;
+  font-size:15px;line-height:1.9;
+  border-top:6px solid var(--accent);
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:760px;margin:0 auto;padding:56px clamp(24px,6vw,48px) 96px}
+
+.doc-header{padding-bottom:28px;border-bottom:1px solid var(--ink)}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin:0 0 20px}
+h1{font-size:27px;line-height:1.5;letter-spacing:.02em;margin:0 0 12px;font-feature-settings:"palt" 1}
+.lead{font-size:14px;color:var(--ink-2);margin:0 0 24px;max-width:38em}
+.doc-meta{font-size:12px;color:var(--ink-3);display:flex;gap:24px;flex-wrap:wrap}
+
+.page>section{border-top:1px solid var(--hairline);padding-top:44px;margin-top:64px}
+.page>section:first-of-type{border-top:0;padding-top:0;margin-top:56px}
+h2{font-size:19px;letter-spacing:.03em;margin:0;font-feature-settings:"palt" 1}
+h2 .no{color:var(--accent);margin-right:14px;font-variant-numeric:tabular-nums}
+.msg{font-size:16px;font-weight:600;line-height:1.8;margin:18px 0 24px;max-width:36em}
+h3{font-size:15px;margin:36px 0 8px}
+p{margin:0 0 16px;max-width:42em}
+
+ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:41em}
+li{margin-bottom:6px}
+ul{list-style:none;padding-left:1.2em}
+ul li::before{content:"–";float:left;margin-left:-1.2em;color:var(--ink-3)}
+
+.summary{list-style:none;margin:24px 0 0;padding:0;counter-reset:s;max-width:44em}
+.summary li{counter-increment:s;position:relative;padding-left:2.4em;margin-bottom:14px}
+.summary li::before{
+  content:counter(s,decimal-leading-zero);position:absolute;left:0;top:.4em;
+  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+}
+
+.kpis{display:flex;flex-wrap:wrap;row-gap:24px;margin:32px 0 8px}
+.kpi{padding:2px 32px}
+.kpi:first-child{padding-left:0}
+.kpi+.kpi{border-left:1px solid var(--hairline)}
+.kpi .v{font-size:30px;font-weight:700;color:var(--accent);line-height:1.3;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi .v small{font-size:14px;font-weight:600;margin-left:2px}
+.kpi .l{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:6px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:28px 0 8px;font-size:13px;line-height:1.6}
+caption{text-align:left;font-size:12.5px;font-weight:600;margin-bottom:10px}
+th{font-size:12px;font-weight:600;text-align:left;padding:10px 12px;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:10px 12px;border-bottom:1px solid var(--hairline);vertical-align:top}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.c,td.c{text-align:center}
+td.hit{color:var(--accent);font-weight:700}
+td.miss{color:var(--ink-3)}
+tr.total td{border-top:1px solid var(--ink);border-bottom:2px solid var(--ink);
+  font-weight:600;background:var(--accent-tint)}
+
+.src{font-size:11.5px;color:var(--ink-3);margin:6px 0 0}
+.note{font-size:12.5px;color:var(--ink-2);border-left:2px solid var(--hairline);
+  padding:2px 0 2px 14px;margin:24px 0 16px;max-width:40em}
+.fig-scroll{overflow-x:auto}
+
+.chevrons{display:flex;margin:28px 0 8px;min-width:560px}
+.chev{flex:1;padding:9px 10px 9px 22px;font-size:12px;font-weight:600;line-height:1.5;
+  text-align:center;background:var(--fill-gray);margin-left:4px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.chev:first-child{margin-left:0;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.chev.on{background:var(--accent);color:#fff}
+.chev small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+
+figure{margin:32px 0 8px}
+figcaption{font-size:12.5px;font-weight:600;margin-bottom:14px}
+b,strong{font-weight:700}
+code{font-family:"Consolas","Courier New",monospace;font-size:.92em}
+pre{font-family:"Consolas","Courier New",monospace;font-size:11.5px;line-height:1.6;margin:16px 0;
+  padding:4px 0 4px 14px;border-left:2px solid var(--hairline);overflow-x:auto;white-space:pre}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--hairline);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--accent)}
+
+.doc-footer{margin-top:88px;padding-top:20px;border-top:1px solid var(--hairline);
+  font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  @page{size:A4;margin:16mm}
+  body{border-top-width:4px}
+  .page{max-width:none;padding:0}
+  .page>section{margin-top:48px;padding-top:32px}
+  table,.kpis,.chevrons{break-inside:avoid}
+  a{text-decoration:none}
+}
+.roadmap{min-width:560px;margin:28px 0 8px}
+.rm-row{display:grid;grid-template-columns:120px repeat(6,1fr);align-items:center}
+.rm-row.rm-head{border-bottom:1px solid var(--ink)}
+.rm-h{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:0 0 8px;letter-spacing:.04em}
+.rm-row:not(.rm-head){border-bottom:1px solid var(--hairline);padding:12px 0}
+.rm-lane{font-size:12px;font-weight:600;padding-right:12px;line-height:1.5}
+.rm-bar{font-size:11px;font-weight:600;line-height:1.4;padding:4px 10px;background:var(--fill-gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-bar.on{background:var(--accent);color:#fff}
+.rm-ms{font-size:11.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.matrix{display:grid;grid-template-columns:var(--mx-label,140px) repeat(var(--mx-cols,2),1fr);gap:18px 20px;margin:28px 0 8px;min-width:560px}
+.mx-h{font-size:11.5px;font-weight:600;color:var(--ink-2);text-align:center;align-self:end;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.mx-label{background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;font-size:12px;font-weight:700;line-height:1.5;padding:12px 10px}
+.mx-label small{font-size:10px;font-weight:600;opacity:.7;letter-spacing:.08em}
+.mx-label.alt{background:var(--fill-gray);color:var(--ink)}
+.mx-cell{font-size:12px;line-height:1.75}
+.page li a{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-header">
+    <p class="eyebrow">学習記録 ／ Day76 ／ 基幹システム開発 段階4の13日目</p>
+    <h1>段階4の操作の権限が、画面でも API でも役割の表のとおりに効くことを確かめる</h1>
+    <p class="lead">18の操作を4つの役割で、本物のブラウザで押した結果まで見た。画面の隠し方と入口の検査を片方ずつ、両方で外し、どちらが何を止めているかも確かめた。</p>
+    <div class="doc-meta"><span>2026-12-22</span><span>対象: sales-core（E2E・API・結合テスト・文書）、Study（計画シート）</span><span>段階4 / Day76</span></div>
+  </header>
+
+  <section>
+    <h2>サマリー</h2>
+    <ol class="summary">
+      <li><b>段階4の権限は、4つの役割とも表のとおりだった。</b>画面のテストを足し、API は既にある全経路のテストで確かめた。</li>
+      <li><b>「/」を含むコードを API で開けない不具合を直した。</b>PR #49 の Minor 3件も対応した。</li>
+      <li><b>テストは1,147件（+14）。対照実験は入れた誤り8種類をすべて検出。</b>CI は1回目が前からある競合で失敗し、再現して直して2回目で成功。AI レビューは2回ともマージ可。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="no">01</span>本人の決定3件</h2>
+    <p class="msg">記号を含むコードの今の動きを調べてから、直し方を聞いた。</p>
+    <div class="tbl"><table><caption>表1　決定（sales-core の docs/decisions/2026-12-22.md、11:59）</caption><thead><tr><th>論点</th><th>決定</th></tr></thead><tbody><tr><td>画面の範囲</td><td>全18操作×4役割を、押した結果まで。参照の URL も4役割で開く</td></tr><tr><td>コードの記号</td><td>API を画面と同じにする。<code>%2F</code> を「/」に戻して探す。使える文字は変えない</td></tr><tr><td>今日の範囲</td><td>権限・記号・PR #49 の Minor 3件</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>画面の権限のテスト</h2>
+    <p class="msg">口が出るかだけでなく、押して DB が変わったかまでを、役割の表と比べる。</p>
+    <div class="fig-scroll"><div class="chevrons">
+      <div class="chev">役割でログイン<small>4つの役割</small></div>
+      <div class="chev">画面を開く<small>18の操作</small></div>
+      <div class="chev">口が出るか<small>ボタンや欄</small></div>
+      <div class="chev on">押して DB を見る<small>変わったか</small></div>
+      <div class="chev">表と比べる<small>食い違いを全部出す</small></div>
+    </div></div>
+    <div class="tbl"><table><caption>表2　役割ごとにできる操作（業務ルール集の役割の表のとおり）</caption><thead><tr><th>役割</th><th>できる段階4の操作</th></tr></thead><tbody><tr><td>営業</td><td>なし</td></tr><tr><td>経理</td><td>仕入先の請求書の登録・照合し直し・取消、支払の登録・取消</td></tr><tr><td>購買</td><td>棚卸の5つ、発注の登録・取消、入荷、検収、仕入の取消</td></tr><tr><td>管理者</td><td>全部</td></tr></tbody></table></div>
+    <p class="note">棚卸は倉庫ごとに1つしか実施できず、棚卸日以前の検収も止める。操作どうしがぶつからないように、別々の倉庫で行う。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>対照実験</h2>
+    <p class="msg">両方を外して初めて、押す操作39組が全部通った。画面の検査と入口の検査は、別々に効いている。</p>
+    <figure>
+      <figcaption>図1　「できない」はずの45組のうち、口が出た組と DB が変わった組</figcaption>
+      <div class="fig-scroll"><svg viewBox="0 0 680 202" role="img" aria-label="対照実験の結果"><text x="0" y="24" font-size="12" font-weight="600" fill="#1a1a1a">画面だけ外す：口が出た</text><rect x="190" y="10" width="353" height="20" fill="#c9ccd1"/><text x="551" y="24" font-size="12" font-weight="700" fill="#1a1a1a">41組</text><text x="0" y="56" font-size="12" font-weight="600" fill="#1a1a1a">画面だけ外す：変わった</text><text x="198" y="56" font-size="12" font-weight="700" fill="#1a1a1a">0組</text><text x="0" y="88" font-size="12" font-weight="600" fill="#1a1a1a">入口だけ外す：口が出た</text><rect x="190" y="74" width="17" height="20" fill="#c9ccd1"/><text x="215" y="88" font-size="12" font-weight="700" fill="#1a1a1a">2組</text><text x="0" y="120" font-size="12" font-weight="600" fill="#1a1a1a">入口だけ外す：変わった</text><rect x="190" y="106" width="17" height="20" fill="#173f66"/><text x="215" y="120" font-size="12" font-weight="700" fill="#1a1a1a">2組</text><text x="0" y="152" font-size="12" font-weight="600" fill="#1a1a1a">両方外す：口が出た</text><rect x="190" y="138" width="387" height="20" fill="#c9ccd1"/><text x="585" y="152" font-size="12" font-weight="700" fill="#1a1a1a">45組</text><text x="0" y="184" font-size="12" font-weight="600" fill="#1a1a1a">両方外す：変わった</text><rect x="190" y="170" width="335" height="20" fill="#173f66"/><text x="533" y="184" font-size="12" font-weight="700" fill="#1a1a1a">39組</text></svg></div>
+    </figure>
+    <p class="src">45組 ＝ 押す操作39 ＋ 登録の画面への入口6（入口は出るかだけを見る）。</p>
+    <p>入口の検査21か所だけを外した時は、結合テストが21のユースケースと10の API の経路で検出した。画面のテストで落ちたのは支払の登録の2組だけ。この画面は自分では役割を検査せず、入口だけで守っている。今は正しく拒まれるので、変えていない。</p>
+    <div class="tbl"><table><caption>表3　ほかの5種類の誤り</caption><thead><tr><th>誤り</th><th>落ちたテスト</th></tr></thead><tbody><tr><td>コードの役割の表で、棚卸を営業にも許す</td><td>画面の権限、<code>PermissionTests</code></td></tr><tr><td>在庫の一覧と月の詳細のリンクをエスケープしない</td><td><code>CodeSymbolE2ETests</code>、<code>MonthlyClosingPageTests</code></td></tr><tr><td>API の仕入先コードを戻さない</td><td>記号のテストのうち「/」を含む2通り</td></tr><tr><td>端から端までのテストの順を逆にする</td><td>段階3のテスト</td></tr><tr><td>段階3のテストを途中で落とす</td><td>段階4のテストが、足した理由を出して落ちた</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>記号を含むコードと PR #49 の Minor</h2>
+    <p class="msg">サーバーは「/」だけを戻さずに渡す。画面と同じに戻して、開けるようにした。</p>
+    <div class="tbl"><table><caption>表4　コードごとの、API の残高の推移</caption><thead><tr><th>コード</th><th>直す前</th><th>直した後</th></tr></thead><tbody><tr><td><code>A/1</code>、全部を混ぜたもの</td><td>404</td><td>開ける</td></tr><tr><td><code>#</code> <code>?</code> <code>%</code> <code>+</code> <code>&amp;</code> 空白を含むもの</td><td>開ける</td><td>開ける</td></tr><tr><td><code>%2F</code> の3文字を含むもの</td><td>開ける</td><td>「/」に読み替わる（画面と同じ。本人の決定）</td></tr></tbody></table></div>
+    <p class="note"><code>A%2F1</code> を開くと <code>A/1</code> を探す。<code>A/1</code> が登録されていれば、その残高が出る。参照は全員に許しているので、権限の漏れにはならない。業務ルール集の「開けない」という書き方は、Day77 で直す。</p>
+    <div class="tbl"><table><caption>表5　PR #49 の Minor</caption><thead><tr><th>指摘</th><th>対応</th></tr></thead><tbody><tr><td>テストの順がメソッドの並びに頼る</td><td><code>[Order(n)]</code> の番号で決める</td></tr><tr><td>段階3のテストが落ちると、段階4も分かりにくく落ちる</td><td>「先にそちらの失敗を見る」と理由を出す</td></tr><tr><td>マイグレーションのコメントの位置</td><td><code>Up</code> の中に移した。SQL は同じ</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>CI の失敗を再現して直す</h2>
+    <p class="msg">流し直して済ませず、落ちる順番を作って再現した。同じ競合が4件見つかった。</p>
+    <div class="fig-scroll"><div class="chevrons">
+      <div class="chev">単価を読む<small>すぐ終わる</small></div>
+      <div class="chev">画面に行が出る<small>まだ読み込み中</small></div>
+      <div class="chev on">テストが DB を使う<small>同じ接続で重なる</small></div>
+      <div class="chev">エラー<small>already in progress</small></div>
+    </div></div>
+    <div class="tbl"><table><caption>表6　問い合わせの待たせ方と、得意先別単価の画面のテスト（9件）の結果</caption><thead><tr><th>待たせ方</th><th class="num">直す前に落ちた</th><th class="num">直した後に落ちた</th></tr></thead><tbody><tr><td>全部を一律に待たせる</td><td class="num">0件</td><td class="num">—</td></tr><tr><td>得意先の問い合わせだけ</td><td class="num">3件</td><td class="num">0件</td></tr><tr><td>商品の問い合わせだけ</td><td class="num">4件</td><td class="num">0件</td></tr></tbody></table></div>
+    <p class="src">得意先の3件は、商品の4件に含まれる。直した後の「全部を一律」は流していない。</p>
+    <p>画面を開く共通の場所で、最後に読む商品まで待つようにした。製品のコードは変えていない。2026-11-25 の CI でも同じ競合が出ていて、その時、このクラスでは1つのテストだけを直していた。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">06</span>確かめたこと</h2>
+    <p class="msg">テストは1,147件すべて合格、Release ビルドの警告は0。</p>
+    <div class="tbl"><table><caption>表7　テストの件数</caption><thead><tr><th>プロジェクト</th><th class="num">Day75</th><th class="num">Day76</th></tr></thead><tbody><tr><td>Domain</td><td class="num">492</td><td class="num">492</td></tr><tr><td>Web</td><td class="num">48</td><td class="num">48</td></tr><tr><td>アーキテクチャ</td><td class="num">23</td><td class="num">23</td></tr><tr><td>結合</td><td class="num">544</td><td class="num">553</td></tr><tr><td>端から端まで</td><td class="num">26</td><td class="num">31</td></tr><tr class="total"><td>合計</td><td class="num">1,133</td><td class="num">1,147</td></tr></tbody></table></div>
+    <p>AI レビューは2回とも「マージ可」（$0.7660・49秒、$0.8407・81秒）。Critical・Important は無い。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">07</span>今日学んだこと</h2>
+    <p class="msg">守りも競合も、わざと崩すと、どこに効いているかが見える。</p>
+    <ul>
+      <li><b>画面のテストだけでは、入口の検査が無いことに気付けない。</b>画面が先に止めるため。入口は、ユースケースと API のテストで見る。</li>
+      <li><b>片方ずつ外すと、1段だけで守っている所が分かる。</b>支払の登録の画面は、普通に動かしても気付けなかった。</li>
+      <li><b>たまに落ちるテストは、落ちる順番を作ると再現できる。</b>一律に遅くしても再現しなかった。</li>
+      <li><b>競合を1つのテストだけで直すと、同じクラスの中に残る。</b>共通の場所で直せば、後から足すテストにも効く。</li>
+    </ul>
+    <h3>つまずき</h3>
+    <ul>
+      <li>新しい画面のテストが購買と管理者で時間切れ。数量の欄を出る前に、まだ押せないボタンを押そうとしていた。欄を出てから押す形に直した。</li>
+      <li>対照実験の1回がビルドで止まった。C# の文字列に改行がそのまま入ったため。区切りを変えて流し直した。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">08</span>成果物と次のアクション</h2>
+    <p class="msg">段階4の作るものは終わり。Day77 は、画面のテストの整理と同時の操作の確かめ。</p>
+    <h3>sales-core（タグ day76）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/docs/decisions/2026-12-22.md">docs/decisions/2026-12-22.md</a>（新規。本人の決定3件）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/tests/SalesCore.E2E.Tests/Stage4PermissionE2ETests.cs">tests/SalesCore.E2E.Tests/Stage4PermissionE2ETests.cs</a>（新規。段階4の画面の権限）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/tests/SalesCore.E2E.Tests/ScreenPermissions.cs">tests/SalesCore.E2E.Tests/ScreenPermissions.cs</a>（新規。段階3と段階4の共通の部品）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/tests/SalesCore.E2E.Tests/Stage3PermissionE2ETests.cs">tests/SalesCore.E2E.Tests/Stage3PermissionE2ETests.cs</a>（共通の部品を使う形に）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/tests/SalesCore.E2E.Tests/CodeSymbolE2ETests.cs">tests/SalesCore.E2E.Tests/CodeSymbolE2ETests.cs</a>（新規。記号を含むコード）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/tests/SalesCore.E2E.Tests/SalesToClosingE2ETests.cs">tests/SalesCore.E2E.Tests/SalesToClosingE2ETests.cs</a>（<code>[Order(n)]</code>、落ちた理由）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/src/SalesCore.Api/Program.cs">src/SalesCore.Api/Program.cs</a>（<code>CodeInPath</code>）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/src/SalesCore.Infrastructure/Persistence/Migrations/20261221011924_GuardMatchingInClosedMonths.cs">src/SalesCore.Infrastructure/Persistence/Migrations/20261221011924_GuardMatchingInClosedMonths.cs</a>（コメントの位置だけ）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/tests/SalesCore.Integration.Tests/MonthlyClosingApiTests.cs">tests/SalesCore.Integration.Tests/MonthlyClosingApiTests.cs</a>（記号8通り）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/tests/SalesCore.Integration.Tests/MonthlyClosingPageTests.cs">tests/SalesCore.Integration.Tests/MonthlyClosingPageTests.cs</a>（リンクのエスケープ）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/tests/SalesCore.Integration.Tests/CustomerPricePageTests.cs">tests/SalesCore.Integration.Tests/CustomerPricePageTests.cs</a>（CI で落ちた競合）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/docs/domain/business-rules.md">docs/domain/business-rules.md</a>（コードの記号、画面の権限のテスト）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md">docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md</a>（完了の確かめ方、経路、決定）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day76/CLAUDE.md">CLAUDE.md</a>、<a href="https://github.com/kiyo015/sales-core/blob/day76/docs/onboarding.md">docs/onboarding.md</a>（テストの説明）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/pull/50">kiyo015/sales-core#50</a>（マージした PR）</li>
+    </ul>
+    <h3>Study（タグ day76）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day76/2026-12-22/summary.md">2026-12-22/summary.md</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day76/2026-12-22/summary.html">2026-12-22/summary.html</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day76/study_plan_next_month.md">study_plan_next_month.md</a>（Day76 の実測）</li>
+    </ul>
+    <div class="tbl"><table><caption>表8　次のアクション</caption><thead><tr><th>誰が</th><th>何を</th><th>いつ</th></tr></thead><tbody><tr><td>Claude</td><td>画面のテストの <code>Click()</code>・<code>Submit()</code> 約70か所の置き換え。読み込みの途中で進むテストの点検</td><td>Day77</td></tr><tr><td>Claude</td><td>締めと検収・支払が重なった時のデッドロックと 409</td><td>Day77</td></tr><tr><td>Claude</td><td>PR #50 の Minor（<code>%2F</code> の書き方とテスト、URL のエスケープ、<code>OrderAttribute</code>）</td><td>Day77</td></tr></tbody></table></div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>Day76 学習記録（2026-12-22）</span><span>記録の正本は summary.md</span>
+  </footer>
+
+</div>
+</body>
+</html>
