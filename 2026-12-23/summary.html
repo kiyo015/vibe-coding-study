@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day77 学習記録（2026-12-23）— 画面のテストの操作をまとめる、月次締めと重なる操作を確かめる</title>
+<style>
+:root{
+  --ink:#1a1a1a;
+  --ink-2:#555555;
+  --ink-3:#8e8e8e;
+  --accent:#173f66;
+  --accent-tint:#eef3f8;
+  --hairline:#d9d9d9;
+  --fill-gray:#e7e9ec;
+  --paper:#ffffff;
+}
+html{color-scheme:light}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic",Meiryo,sans-serif;
+  font-size:15px;line-height:1.9;
+  border-top:6px solid var(--accent);
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:760px;margin:0 auto;padding:56px clamp(24px,6vw,48px) 96px}
+
+.doc-header{padding-bottom:28px;border-bottom:1px solid var(--ink)}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin:0 0 20px}
+h1{font-size:27px;line-height:1.5;letter-spacing:.02em;margin:0 0 12px;font-feature-settings:"palt" 1}
+.lead{font-size:14px;color:var(--ink-2);margin:0 0 24px;max-width:38em}
+.doc-meta{font-size:12px;color:var(--ink-3);display:flex;gap:24px;flex-wrap:wrap}
+
+.page>section{border-top:1px solid var(--hairline);padding-top:44px;margin-top:64px}
+.page>section:first-of-type{border-top:0;padding-top:0;margin-top:56px}
+h2{font-size:19px;letter-spacing:.03em;margin:0;font-feature-settings:"palt" 1}
+h2 .no{color:var(--accent);margin-right:14px;font-variant-numeric:tabular-nums}
+.msg{font-size:16px;font-weight:600;line-height:1.8;margin:18px 0 24px;max-width:36em}
+h3{font-size:15px;margin:36px 0 8px}
+p{margin:0 0 16px;max-width:42em}
+
+ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:41em}
+li{margin-bottom:6px}
+ul{list-style:none;padding-left:1.2em}
+ul li::before{content:"–";float:left;margin-left:-1.2em;color:var(--ink-3)}
+
+.summary{list-style:none;margin:24px 0 0;padding:0;counter-reset:s;max-width:44em}
+.summary li{counter-increment:s;position:relative;padding-left:2.4em;margin-bottom:14px}
+.summary li::before{
+  content:counter(s,decimal-leading-zero);position:absolute;left:0;top:.4em;
+  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;
+  font-variant-numeric:tabular-nums;
+}
+
+.kpis{display:flex;flex-wrap:wrap;row-gap:24px;margin:32px 0 8px}
+.kpi{padding:2px 32px}
+.kpi:first-child{padding-left:0}
+.kpi+.kpi{border-left:1px solid var(--hairline)}
+.kpi .v{font-size:30px;font-weight:700;color:var(--accent);line-height:1.3;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.kpi .v small{font-size:14px;font-weight:600;margin-left:2px}
+.kpi .l{font-size:11.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:6px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:28px 0 8px;font-size:13px;line-height:1.6}
+caption{text-align:left;font-size:12.5px;font-weight:600;margin-bottom:10px}
+th{font-size:12px;font-weight:600;text-align:left;padding:10px 12px;
+  border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:10px 12px;border-bottom:1px solid var(--hairline);vertical-align:top}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th.c,td.c{text-align:center}
+td.hit{color:var(--accent);font-weight:700}
+td.miss{color:var(--ink-3)}
+tr.total td{border-top:1px solid var(--ink);border-bottom:2px solid var(--ink);
+  font-weight:600;background:var(--accent-tint)}
+
+.src{font-size:11.5px;color:var(--ink-3);margin:6px 0 0}
+.note{font-size:12.5px;color:var(--ink-2);border-left:2px solid var(--hairline);
+  padding:2px 0 2px 14px;margin:24px 0 16px;max-width:40em}
+.fig-scroll{overflow-x:auto}
+
+.chevrons{display:flex;margin:28px 0 8px;min-width:560px}
+.chev{flex:1;padding:9px 10px 9px 22px;font-size:12px;font-weight:600;line-height:1.5;
+  text-align:center;background:var(--fill-gray);margin-left:4px;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.chev:first-child{margin-left:0;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.chev.on{background:var(--accent);color:#fff}
+.chev small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+
+figure{margin:32px 0 8px}
+figcaption{font-size:12.5px;font-weight:600;margin-bottom:14px}
+b,strong{font-weight:700}
+code{font-family:"Consolas","Courier New",monospace;font-size:.92em}
+pre{font-family:"Consolas","Courier New",monospace;font-size:11.5px;line-height:1.6;margin:16px 0;
+  padding:4px 0 4px 14px;border-left:2px solid var(--hairline);overflow-x:auto;white-space:pre}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--hairline);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--accent)}
+
+.doc-footer{margin-top:88px;padding-top:20px;border-top:1px solid var(--hairline);
+  font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media print{
+  @page{size:A4;margin:16mm}
+  body{border-top-width:4px}
+  .page{max-width:none;padding:0}
+  .page>section{margin-top:48px;padding-top:32px}
+  table,.kpis,.chevrons{break-inside:avoid}
+  a{text-decoration:none}
+}
+.roadmap{min-width:560px;margin:28px 0 8px}
+.rm-row{display:grid;grid-template-columns:120px repeat(6,1fr);align-items:center}
+.rm-row.rm-head{border-bottom:1px solid var(--ink)}
+.rm-h{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:0 0 8px;letter-spacing:.04em}
+.rm-row:not(.rm-head){border-bottom:1px solid var(--hairline);padding:12px 0}
+.rm-lane{font-size:12px;font-weight:600;padding-right:12px;line-height:1.5}
+.rm-bar{font-size:11px;font-weight:600;line-height:1.4;padding:4px 10px;background:var(--fill-gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-bar.on{background:var(--accent);color:#fff}
+.rm-ms{font-size:11.5px;font-weight:700;color:var(--accent);white-space:nowrap}
+.matrix{display:grid;grid-template-columns:var(--mx-label,140px) repeat(var(--mx-cols,2),1fr);gap:18px 20px;margin:28px 0 8px;min-width:560px}
+.mx-h{font-size:11.5px;font-weight:600;color:var(--ink-2);text-align:center;align-self:end;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.mx-label{background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;font-size:12px;font-weight:700;line-height:1.5;padding:12px 10px}
+.mx-label small{font-size:10px;font-weight:600;opacity:.7;letter-spacing:.08em}
+.mx-label.alt{background:var(--fill-gray);color:var(--ink)}
+.mx-cell{font-size:12px;line-height:1.75}
+.page li a{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-header">
+    <p class="eyebrow">学習記録 ／ Day77 ／ 基幹システム開発 段階4の14日目</p>
+    <h1>月次締めと重なる操作を本当に起こして確かめ、デッドロックを無くす</h1>
+    <p class="lead">別々の接続で操作を重ね、待つ・止まる・やり直せるを確かめた。あわせて、画面のテストの操作を共通の部品にまとめた。</p>
+    <div class="doc-meta"><span>2026-12-23</span><span>対象: sales-core（月次締め・画面・テスト・文書）、Study（計画シート）</span><span>段階4 / Day77</span></div>
+  </header>
+
+  <section>
+    <h2>サマリー</h2>
+    <ol class="summary">
+      <li><b>4つの操作で起きていたデッドロックを無くした。</b>締めがロックする表の順を、書く側に合わせた。残る1つは 409 で受ける。</li>
+      <li><b>試したことで、不具合が2つ見つかった。</b>書く側が止まると 409 にならない、一覧の残高が 0円になる。どちらも直した。</li>
+      <li><b>完了条件を満たした。</b>直接の呼び出しは残っておらず、端から端までは続けて3回とも成功。テストは1,184件（+37）。AI レビューは2回ともマージ可。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span class="no">01</span>本人の決定3件</h2>
+    <p class="msg">操作がどの順で表に書くかを調べてから、直し方を聞いた。</p>
+    <div class="tbl"><table><caption>表1　決定（sales-core の docs/decisions/2026-12-23.md）</caption><thead><tr><th>時刻</th><th>論点</th><th>決定</th></tr></thead><tbody><tr><td>10:53</td><td>月次締めと重なる操作のデッドロック</td><td>ロックの順を書く側に合わせる。照合し直しだけは 409 で受ける</td></tr><tr><td>10:53</td><td>支払と入金の登録の画面の役割の検査</td><td>画面にも足す。使える人と見え方は変わらない</td></tr><tr><td>16:10</td><td>AI レビューの Minor の範囲</td><td>Minor 1〜3 を今日直す。Minor 4 は Day78 へ</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2><span class="no">02</span>月次締めと重なる操作</h2>
+    <p class="msg">ロックの順をそろえると、止まっていた4つの操作が待つだけになった。</p>
+    <div class="fig-scroll"><div class="chevrons">
+      <div class="chev">書く側が始まる<small>最初の表に書く</small></div>
+      <div class="chev">締めが始まる<small>表のロックを待つ</small></div>
+      <div class="chev on">書く側が次の表に書く<small>順が逆なら止まる</small></div>
+      <div class="chev">締めが進む<small>書き終わりの後</small></div>
+    </div></div>
+    <div class="tbl"><table><caption>表2　操作の途中で締めが始まった時</caption><thead><tr><th>操作</th><th>直す前</th><th>直した後</th></tr></thead><tbody><tr><td>入金の登録・取消、請求の締め、仕入先の請求書の登録</td><td>デッドロック</td><td>待つだけ</td></tr><tr><td>出荷の確定、検収、仕入の取消、支払の登録・取消</td><td>待つだけ</td><td>待つだけ</td></tr><tr><td>仕入先の請求書の照合し直し</td><td>待つだけ</td><td>デッドロック。409 になり、やり直せば通る</td></tr></tbody></table></div>
+    <p>締めの途中で書いた時は、終わるのを待つ。その後、締めた月の日付なら 409、翌月の日付なら通る。</p>
+    <p class="note">今までの結合テストは1つの接続を分け合うので、待ち合いを起こせない。新しいテストは別々の接続でデータを確定し、使い捨てのスキーマで流す。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">03</span>締めの長さ</h2>
+    <p class="msg">待ち時間を測ると、1万行の読み取りが見つかった。分けて、約半分になった。</p>
+    <figure>
+      <figcaption>図1　月次締めの長さ（請求先と仕入先の数ごと）</figcaption>
+      <div class="fig-scroll"><svg viewBox="0 0 680 138" role="img" aria-label="月次締めの長さ"><text x="0" y="24" font-size="12" font-weight="600" fill="#1a1a1a">1社ずつ：直す前</text><rect x="170" y="10" width="16" height="20" fill="#c9ccd1"/><text x="194" y="24" font-size="12" font-weight="700" fill="#1a1a1a">約0.05秒</text><text x="0" y="56" font-size="12" font-weight="600" fill="#1a1a1a">1社ずつ：直した後</text><rect x="170" y="42" width="16" height="20" fill="#173f66"/><text x="194" y="56" font-size="12" font-weight="700" fill="#1a1a1a">約0.05秒</text><text x="0" y="88" font-size="12" font-weight="600" fill="#1a1a1a">100社ずつ：直す前</text><rect x="170" y="74" width="363" height="20" fill="#c9ccd1"/><text x="541" y="88" font-size="12" font-weight="700" fill="#1a1a1a">約1.1秒</text><text x="0" y="120" font-size="12" font-weight="600" fill="#1a1a1a">100社ずつ：直した後</text><rect x="170" y="106" width="165" height="20" fill="#173f66"/><text x="343" y="120" font-size="12" font-weight="700" fill="#1a1a1a">約0.5秒</text></svg></div>
+    </figure>
+    <p class="src">手元の機械での値。100社ずつの最初の1回は、直す前が約2秒、直した後が約1.5秒。取引がもっと多い月は測っていない。</p>
+    <p>検収と支払は、締めの長さとほぼ同じだけ待たされる。売掛金と買掛金の残高を1つの SQL で読み、100×100 で1万行になっていた。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">04</span>試して見つかった不具合</h2>
+    <p class="msg">AI レビューの Minor を実際に起こすと、どちらも書かれているより重かった。</p>
+    <div class="tbl"><table><caption>表3　見つけて直した不具合</caption><thead><tr><th>不具合</th><th>原因</th><th>いつから</th></tr></thead><tbody><tr><td>書く側がデッドロックで止まると、409 でなくサーバーの誤りになる</td><td>EF がエラーをもう1段包み、判定に当たらない</td><td>以前から</td></tr><tr><td>締めた月の一覧を、締めと同時に読むと、残高が全部 0円になる</td><td>月と残高を別の SQL で読み、間に締めた月の行が混ざる</td><td>今日の最初の版。main には入っていない</td></tr></tbody></table></div>
+    <p>1つ目は、包みの一番内側で見分ける形に直した。2つ目は、合計を DB で出す1つの SQL にした。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">05</span>画面のテスト</h2>
+    <p class="msg">直接の呼び出し75か所を置き換え、読み込みの途中で操作していた10件を直した。</p>
+    <div class="tbl"><table><caption>表4　問い合わせを8通りに遅らせて見つかったテスト（画面のテスト185件）</caption><thead><tr><th>画面</th><th class="num">読み込みの途中で操作</th><th class="num">直した後</th></tr></thead><tbody><tr><td>仕入先（Day76 に分かっていた）</td><td class="num">2件</td><td class="num">0件</td></tr><tr><td>発注の登録</td><td class="num">7件</td><td class="num">0件</td></tr><tr><td>棚卸</td><td class="num">1件</td><td class="num">0件</td></tr></tbody></table></div>
+    <p>発注の画面は、仕入先、倉庫、商品の順に読む。テストは最初の仕入先が出た時点で入れ始めていた。最後の商品を待つ形に直した。</p>
+    <p class="note">直接呼ぶと落ちるテスト <code>PageTestOperationTests</code> も足した。ソースを1行ずつ文字で調べるので、間接的な呼び方の全部は止められない。</p>
+    <p>支払と入金の登録の画面は、開いた時に役割を検査する。入口の検査に頼れない形のテストで、画面だけで拒むことを確かめた。</p>
+    <div class="tbl"><table><caption>表5　PR #50 の Minor</caption><thead><tr><th>指摘</th><th>対応</th></tr></thead><tbody><tr><td>「<code>%2F</code> を含むコードは開けない」が不正確</td><td><code>A%2F1</code> を開くと <code>A/1</code> が出ると書き直し、テストで固定</td></tr><tr><td>参照の URL をエスケープしていない</td><td><code>Uri.EscapeDataString</code> を通した</td></tr><tr><td><code>OrderAttribute</code> の読み方と置き場所</td><td><code>TestOrder.cs</code> に移し、コメントを足した</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2><span class="no">06</span>対照実験</h2>
+    <p class="msg">入れた誤り12種類を、すべて検出した。</p>
+    <div class="tbl"><table><caption>表6　入れた誤りと、落ちたテスト</caption><thead><tr><th>誤り</th><th>落ちたテスト</th></tr></thead><tbody><tr><td>ロックの順を元に戻す</td><td>4つの操作と照合し直し</td></tr><tr><td>書く側の表をロックしない</td><td>重ねるテストの全件（この時は16件）</td></tr><tr><td>仕入を仕入先の請求書より先にロック</td><td>仕入先の請求書の登録、照合し直し</td></tr><tr><td>入金を請求書より先にロック</td><td>入金の登録・取消、請求の締め</td></tr><tr><td>売上を最初に、仕入先の請求書を支払より先に</td><td>請求の締め、支払の登録・取消</td></tr><tr><td>デッドロックを 409 にしない</td><td>照合し直し</td></tr><tr><td>締めた月の日付を止めるトリガーが何もしない</td><td>締めの間に書く入金・検収・支払</td></tr><tr><td>支払と入金の画面の検査を外す</td><td>足した画面のテスト</td></tr><tr><td>API が <code>%2F</code> を「/」に戻さない</td><td>記号のテスト3件</td></tr><tr><td>残高を1つの SQL に戻す</td><td><code>MonthlyClosingTests</code></td></tr><tr><td>2段に包まれたデッドロックを見ない</td><td>照合し直しが止まる場面、<code>OperationErrorTests</code></td></tr><tr><td>入金の画面の検査を「参照」と取り違える</td><td>営業と購買の2件</td></tr></tbody></table></div>
+    <p>逆に、支払と入金の登録の入口の検査だけを外しても、画面のテストは落ちなかった。画面の検査だけで拒めている。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">07</span>確かめたこと</h2>
+    <p class="msg">テストは1,184件すべて合格、Release ビルドの警告は0。</p>
+    <div class="tbl"><table><caption>表7　テストの件数</caption><thead><tr><th>プロジェクト</th><th class="num">Day76</th><th class="num">Day77</th></tr></thead><tbody><tr><td>Domain</td><td class="num">492</td><td class="num">492</td></tr><tr><td>Web</td><td class="num">48</td><td class="num">48</td></tr><tr><td>アーキテクチャ</td><td class="num">23</td><td class="num">36</td></tr><tr><td>結合</td><td class="num">553</td><td class="num">577</td></tr><tr><td>端から端まで</td><td class="num">31</td><td class="num">31</td></tr><tr class="total"><td>合計</td><td class="num">1,147</td><td class="num">1,184</td></tr></tbody></table></div>
+    <p>端から端までの31件は、続けて3回流して3回とも成功した。CI は2回とも成功。AI レビューは2回とも「マージ可」（$1.0263・116秒、$0.9977・85秒）。Critical・Important は無い。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">08</span>今日学んだこと</h2>
+    <p class="msg">重なりは、頭で考えるより、起こしてみる方が確かだった。</p>
+    <ul>
+      <li><b>「止まった方は 409」は、両方を起こして初めて言える。</b>締めの側だけを確かめて、両方が 409 だと思っていた。</li>
+      <li><b>速くするために SQL を分けると、間に隙間ができる。</b>1つの SQL なら、同じ時点の値がそろう。</li>
+      <li><b>待ち時間を測ると、別の問題が見つかる。</b>デッドロックだけを見ていたら、1万行の読み取りには気付かなかった。</li>
+      <li><b>一覧の先頭が出ても、読み込みは終わっていない。</b>テストは、最後に読むものを待つ。</li>
+      <li><b>「マージ可」の Minor でも、試すと重いことがある。</b>直すかどうかを決める前に、一度起こしてみる。</li>
+    </ul>
+    <h3>つまずき</h3>
+    <ul>
+      <li>結合テストの全体の1回目で1件落ちた。残高を別の SQL で読むようにして、テストの前提が崩れたため。一覧を1つの SQL に戻した後、テストも元に戻した。</li>
+      <li>「残高は別々の SQL で読む」のテストが、一覧にしか当たっていなかった。締めと月の詳細にも当たる条件に直した。</li>
+      <li>待ち時間の計測が、300社ずつでは7分たっても終わらなかった。止めて100社ずつにした。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="no">09</span>成果物と次のアクション</h2>
+    <p class="msg">Day78 は段階4の仕上げ。文書を直し、完了条件を新しいセッションで確かめる。</p>
+    <h3>sales-core（タグ day77）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/docs/decisions/2026-12-23.md">docs/decisions/2026-12-23.md</a>（新規。本人の決定3件）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/src/SalesCore.Application/MonthlyClosingUseCases.cs">src/SalesCore.Application/MonthlyClosingUseCases.cs</a>（ロックの順、残高の読み方）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/src/SalesCore.Application/OperationError.cs">src/SalesCore.Application/OperationError.cs</a>（包まれたデッドロックも 409 に）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/src/SalesCore.Web/Components/Pages/Purchasing/NewPayment.razor">src/SalesCore.Web/Components/Pages/Purchasing/NewPayment.razor</a>、<a href="https://github.com/kiyo015/sales-core/blob/day77/src/SalesCore.Web/Components/Pages/Receipts/NewReceipt.razor">Receipts/NewReceipt.razor</a>（役割の検査）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/tests/SalesCore.Integration.Tests/MonthlyClosingConcurrencyTests.cs">tests/SalesCore.Integration.Tests/MonthlyClosingConcurrencyTests.cs</a>（新規。本当に重ねるテスト）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/tests/SalesCore.Integration.Tests/ConcurrencySchema.cs">tests/SalesCore.Integration.Tests/ConcurrencySchema.cs</a>（新規。使い捨てのスキーマ）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/tests/SalesCore.Architecture.Tests/PageTestOperationTests.cs">tests/SalesCore.Architecture.Tests/PageTestOperationTests.cs</a>（新規。直接の呼び出しを止める）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/tests/SalesCore.Integration.Tests/PageInput.cs">tests/SalesCore.Integration.Tests/PageInput.cs</a>（画面のテストの共通の部品）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/tests/SalesCore.Integration.Tests/PurchasingPageTests.cs">tests/SalesCore.Integration.Tests/PurchasingPageTests.cs</a>、<a href="https://github.com/kiyo015/sales-core/blob/day77/tests/SalesCore.Integration.Tests/InventoryPageTests.cs">InventoryPageTests.cs</a>、<a href="https://github.com/kiyo015/sales-core/blob/day77/tests/SalesCore.Integration.Tests/SupplierPageTests.cs">SupplierPageTests.cs</a>（読み終わりを待つ）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/tests/SalesCore.E2E.Tests/TestOrder.cs">tests/SalesCore.E2E.Tests/TestOrder.cs</a>（テストの順の部品を移した）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/docs/domain/business-rules.md">docs/domain/business-rules.md</a>（締めと重なった時の動き、<code>%2F</code>）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md">docs/specs/2026-12-04-stage4-purchasing-and-inventory-design.md</a>（経路、決定）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/blob/day77/CLAUDE.md">CLAUDE.md</a>（テストの説明）</li>
+      <li><a href="https://github.com/kiyo015/sales-core/pull/51">kiyo015/sales-core#51</a>（マージした PR）</li>
+    </ul>
+    <h3>Study（タグ day77）</h3>
+    <ul>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day77/2026-12-23/summary.md">2026-12-23/summary.md</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day77/2026-12-23/summary.html">2026-12-23/summary.html</a></li>
+      <li><a href="https://github.com/kiyo015/vibe-coding-study/blob/day77/study_plan_next_month.md">study_plan_next_month.md</a>（Day77 の実測）</li>
+    </ul>
+    <div class="tbl"><table><caption>表8　次のアクション</caption><thead><tr><th>誰が</th><th>何を</th><th>いつ</th></tr></thead><tbody><tr><td>Claude</td><td><code>CLAUDE.md</code>・業務フロー・<code>docs/onboarding.md</code> を段階4の形に直す</td><td>Day78</td></tr><tr><td>本人と Claude</td><td>段階4の完了条件を、新しいセッションで確かめる</td><td>Day78</td></tr><tr><td>Claude</td><td>PR #51 の Minor 3件（<code>deadlock_timeout</code> の前提、<code>sum(</code> の見分け方、重なる操作の足し忘れ）</td><td>Day78</td></tr></tbody></table></div>
+  </section>
+
+  <footer class="doc-footer">
+    <span>Day77 学習記録（2026-12-23）</span><span>記録の正本は summary.md</span>
+  </footer>
+
+</div>
+</body>
+</html>
