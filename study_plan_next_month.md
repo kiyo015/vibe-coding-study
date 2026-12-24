@@ -1515,6 +1515,7 @@ Day63（2026-12-03）に日単位に展開した。
 **Day77からの申し送り:**
 
 - PR #51 の AIレビュー（2回目）の Minor：(1) 照合し直しが止まる場面のテストが、PostgreSQL の `deadlock_timeout` が1秒の前提。始めに `SHOW deadlock_timeout` を読み、前提が違えば理由を出す (2) `MonthlyClosingTests` の `sum(` の見分けを、大文字と小文字を区別しない形に (3) 締めと重なる操作を足した時の、`MonthlyClosingConcurrencyTests.Writers` への足し忘れを自動で見つける
+- 健康診断（`checks/health-check.js`）の sales-core のテストの上限を、600秒から1,200秒に延ばした（本人の了承、2026-12-24）。12/21・12/22 の朝と 12/23 の締めで打ち切られていた。不合格ではなく、テストが増えて全体が約10分かかるため（E2E 約4分、結合 5〜6分）。打ち切られた 12/23 の結合テストは、単独で577件合格（5分12秒）。`day77` のタグの後の変更
 - 「マージ可」の Minor でも、直すかを決める前に一度起こしてみる。1つの SQL を分ける時は、間にほかの人の確定が入る場面を試す
 - **既定を置いた時点で本人に聞く**。対照実験の数は、結果のファイルから数えてから書く。応答は途中経過も報告も日本語
 - 本人の操作：開発用 DB で移行で取消にした出荷を数えるなら `SELECT count(*) FROM shipments WHERE status = 'Cancelled' AND updated_by = 'migration';`。sales-core のプラグインを dev-guard 1.4.1 に入れ直す（済んでいれば不要）

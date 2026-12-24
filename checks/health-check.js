@@ -58,8 +58,9 @@ function checkSalesCore() {
   if (!fs.existsSync(SALES_CORE)) {
     return [{ name: 'sales-core', criterion: 'sales-core が Study と同じ階層にあること', ok: false, output: `${SALES_CORE} が無い` }];
   }
-  // 結合テストはテスト用DBに接続する(接続文字列は user-secrets)。全部で1分半ほどかかるので長めに待つ
-  const test = run('dotnet test --nologo', SALES_CORE, 600000);
+  // 結合テストはテスト用DBに接続する(接続文字列は user-secrets)。全部で約10分かかる(2026-12-23。E2E 約4分、結合 5〜6分)。
+  // 上限が600秒の時、2026-12-21〜23 に3回打ち切られたので、1200秒にした
+  const test = run('dotnet test --nologo', SALES_CORE, 1200000);
   // DbContext ごとに調べる。2つ以上あると --context を付けないと止まる(2026-10-23、Identity の DbContext を足して気付いた)
   // --no-build: 直前の dotnet test が同じ構成(Debug)でビルドしている。2026-10-25 にここで300秒の打ち切りが1回あったので、
   // DbContext ごとのビルドのやり直しを省いて短くする(原因は特定できず、翌日は94秒・35秒で成功)
